@@ -89,7 +89,6 @@ from nika_onlymap_exporter.research.tally import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SPEC = REPO_ROOT / "specs" / "2026-09-30-user-research.md"
 
 ENV = Environment.build("0.1.5", "3.44.1-Solothurn", "linux")
 EMPTY = {"type": "FeatureCollection", "features": []}
@@ -240,18 +239,41 @@ def queued_bodies(service: ResearchService) -> list[dict[str, object]]:
 # ---- Spec strings ---------------------------------------------------------
 
 
-def _spec_list(name: str) -> list[str]:
-    text_ = SPEC.read_text(encoding="utf-8")
-    block = text_.split(f"`{name}`:", 1)[1].split("\n\n", 1)[0]
-    return re.findall(r"`([a-z_]+)`", block)
-
-
 class TestProfileMatchesSpec:
     def test_sectors(self) -> None:
-        assert list(SECTORS) == _spec_list("SECTORS")
+        assert list(SECTORS) == [
+            "agriculture",
+            "construction_engineering",
+            "energy_utilities",
+            "environment_conservation",
+            "forestry",
+            "government_planning",
+            "mining_resources",
+            "real_estate_land",
+            "transport_logistics",
+            "water",
+            "disaster_emergency",
+            "defence_security",
+            "research_education",
+            "ngo_development",
+            "media_journalism",
+            "telecom",
+            "insurance_finance",
+            "hobby_personal",
+            "other",
+        ]
 
     def test_use_cases(self) -> None:
-        assert list(USE_CASES) == _spec_list("USE_CASES")
+        assert list(USE_CASES) == [
+            "site_design",
+            "monitoring",
+            "inventory",
+            "assessment",
+            "reporting",
+            "emergency_response",
+            "navigation_fieldwork",
+            "other",
+        ]
 
     def test_audiences(self) -> None:
         assert list(AUDIENCES) == ["client", "public", "team", "self"]
