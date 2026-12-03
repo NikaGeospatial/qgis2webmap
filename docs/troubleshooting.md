@@ -201,6 +201,18 @@ for that layer, or give it flat geometry — **Processing Toolbox → Vector geo
 M/Z values**, which writes a new layer with the elevation removed. Dropping Z
 does not affect extrusion, because extrusion never reads the geometry's height.
 
+### Labels only appear when zoomed in close
+
+Affects 0.3.3 and earlier. A layer's labels stayed hidden until nine in ten of
+them had room, so one crowded spot, such as a town centre, kept every label on
+the layer hidden until you zoomed far in (often zoom 13 or closer), even labels
+out in open country.
+
+Fixed in 0.3.4: update the plugin and export again. Each label now shows from
+the zoom where it has room, so labels fill in as you zoom in. If you cannot
+update yet, a larger label scale range or fewer, shorter labels in the crowded
+area bring the rest in sooner.
+
 ### The Fidelity tab takes a long time to fill
 
 It reads every feature of every layer, so a large project takes a while. The

@@ -79,7 +79,7 @@ notes below are the things that are commonly assumed wrong.
   publisher's style, only while it is not restyled in QGIS (a restyled one is
   left out and reported).
   WCS and ArcGIS map services are not exported. Dense point layers cluster when
-  zoomed out, and crowded labels wait for a closer zoom. Data in any CRS is
+  zoomed out, and each label shows from the zoom where it has room. Data in any CRS is
   reprojected to WGS84. **Scale-dependent visibility is exported** as a web zoom
   range matched at the map's centre; on a map spanning many degrees of latitude
   the switch points drift slightly towards its edges, and the Fidelity tab says

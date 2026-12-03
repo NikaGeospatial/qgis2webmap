@@ -334,7 +334,8 @@ changes nothing, as in QGIS 4.2. With no Repeat set, a long line is labelled
 again every 250 pixels at that view, either side of the label QGIS draws at
 its middle, so a line keeps a label in view as you zoom in; a line shorter
 than three spacings keeps its one label. The repeats are fixed along the line,
-so a layer's labels show from the zoom where no repeat overlaps the next. At
+so each repeat shows from the zoom where it has room, as every label does
+(see below), and gives way to the labels of other features. At
 most 50 labels sit on one line and 5,000 on one layer; past either the repeats
 spread further apart, and the Fidelity tab says so.
 
@@ -345,9 +346,13 @@ decimal and thousands separators. The text is worked out at export, in the
 language QGIS runs in then. Data-defined number formatting is not carried; the
 layer's own setting is used, and the Fidelity tab says so.
 
-Collision handling, callouts and curved placement are not: the web map draws
-every label, so where a layer's labels would pile up they wait for a closer
-zoom - the one at which most of them have room - and the Fidelity tab names it.
+**Labels that would overlap are held back**, as QGIS hides them: each label
+shows from the zoom where it has room, so more appear as you zoom in, and a
+label once shown stays shown. Where two collide, the one that comes first in
+the layer wins; QGIS's label priorities and "always show" are not read yet. A
+label that never has room, such as one at exactly the same spot as another,
+is left out, and the Fidelity tab says how many. Callouts and curved placement
+are not exported.
 Italic is dropped, because the web renderer builds its font from a family and a
 weight only; that is reported.
 

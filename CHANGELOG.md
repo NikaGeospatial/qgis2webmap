@@ -4,6 +4,21 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Labels show as soon as each one has room.** A layer's labels used to
+  stay hidden until nine in ten of them had room, so one crowded spot kept
+  every label on the layer hidden until you zoomed far in, often to zoom 13
+  or closer. Each label now shows from the zoom where it has room, so labels
+  fill in as you zoom in, never overlap, and do not disappear once shown.
+  Where two collide, the one that comes first in the layer wins. A label
+  that never has room, such as one at exactly the same spot as another, is
+  left out, and the Fidelity tab says how many.
+
+### Changed
+- The map runtime is OnlyMap 0.13.5.
+
 ## [0.3.3] - 2026-11-10
 
 ### Added
