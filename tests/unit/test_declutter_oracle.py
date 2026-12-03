@@ -3,7 +3,8 @@
 The original implementation is kept here, and only here, as the oracle: the
 zooms it chose are what shipped, and the faster one must choose the same on
 every input - dense, sparse, stacked, at the poles and across the 180th
-meridian, empty and single.
+meridian, empty and single. Labels are staged per label now; their oracle is
+the plain step-by-step placement `stage_labels` skips the waiting in.
 
 Copyright (C) 2026 NIKA
 SPDX-License-Identifier: GPL-2.0-or-later
@@ -29,8 +30,9 @@ from nika_onlymap_exporter.core.declutter import (
     _unit,
     cluster_max_zoom,
     declutter_noting_stacks,
-    label_min_zoom,
+    label_extent,
     sites_part_zoom,
+    stage_labels,
 )
 from nika_onlymap_exporter.core.export_ir import (
     ExportLayer,
@@ -41,10 +43,7 @@ from nika_onlymap_exporter.core.export_ir import (
     SourceKind,
     SymbolSpec,
 )
-from nika_onlymap_exporter.core.label_points import (
-    LABEL_PROPERTY,
-    build_label_collection,
-)
+from nika_onlymap_exporter.core.label_points import build_label_collection
 
 # --- The original implementation, verbatim apart from names -----------------
 
@@ -113,22 +112,6 @@ def _old_first_zoom_that_fits(points, sizes) -> int | None:  # type: ignore[no-u
     return high
 
 
-def _old_label_min_zoom(labels, font_px: float) -> int | None:  # type: ignore[no-untyped-def]
-    if len(labels) < 2:
-        return None
-    points = [(lon, lat) for lon, lat, _ in labels]
-    sizes = []
-    for _, _, text in labels:
-        lines = text.split("\n")
-        sizes.append(
-            (
-                max(1, *(len(line) for line in lines)) * 0.6 * font_px + 4.0,
-                len(lines) * 1.3 * font_px + 4.0,
-            )
-        )
-    return _old_first_zoom_that_fits(*_old_distinct(points, sizes))
-
-
 def _old_cluster_max_zoom(points, radius_px: float) -> int | None:  # type: ignore[no-untyped-def]
     if len(points) < CLUSTER_MIN_POINTS:
         return None
@@ -169,6 +152,8 @@ def _old_declutter_layer(layer: ExportLayer, default_font_px: float) -> ExportLa
             clusters = _old_cluster_max_zoom(positions, radius)
             if clusters is not None:
                 sites = _old_sites_part_zoom(positions, radius)
+    # Only the wait for the bubbles to split is the original's: each label's
+    # own zoom is checked against its own oracle below.
     labels: int | None = None
     labeling = layer.labeling
     if labeling.enabled and labeling.field_name:
@@ -180,19 +165,8 @@ def _old_declutter_layer(layer: ExportLayer, default_font_px: float) -> ExportLa
             auto_wrap_length=labeling.auto_wrap_length,
         )
         if collection is not None:
-            labels = _old_label_min_zoom(
-                [
-                    (
-                        float(f["geometry"]["coordinates"][0]),
-                        float(f["geometry"]["coordinates"][1]),
-                        str(f["properties"][LABEL_PROPERTY]),
-                    )
-                    for f in collection["features"]
-                ],
-                labeling.font_size or default_font_px,
-            )
             if sites is not None:
-                labels = max(labels or 0, sites + 1)
+                labels = sites + 1
             floor = layer.visible_zoom_range[0] if layer.visible_zoom_range else 0.0
             if labels is not None and labels <= floor:
                 labels = None
@@ -387,8 +361,6 @@ def test_markers_that_just_touch_cluster_alike(gap: int) -> None:
     points = [(-180.0 + 360.0 * (2**30 + i * step) / 2**38, 0.0) for i in range(150)]
     assert cluster_max_zoom(points, 4.0) == _old_cluster_max_zoom(points, 4.0)
     assert sites_part_zoom(points, 4.0) == _old_sites_part_zoom(points, 4.0)
-    labels = [(lon, lat, "Twelve px") for lon, lat in points]
-    assert label_min_zoom(labels, 1.0) == _old_label_min_zoom(labels, 1.0)
 
 
 @pytest.mark.parametrize(("name", "points"), POINT_SETS, ids=IDS)
@@ -400,13 +372,70 @@ def test_cluster_and_site_zooms_match(
     assert sites_part_zoom(points, radius) == _old_sites_part_zoom(points, radius)
 
 
+def _stepwise_staging(
+    points: Sequence[tuple[float, float]],
+    extents: Sequence[tuple[float, float, float, float]],
+    first: float,
+    last: float,
+    order: Sequence[int],
+) -> list[float | None]:
+    """Every label not yet shown tried at every tenth of a zoom, against every
+    label kept so far, in order - the placement `stage_labels` must equal."""
+    units = [_unit(lon, lat) for lon, lat in points]
+    zooms: list[float | None] = [None] * len(points)
+    kept: list[int] = []
+    for step in range(math.ceil(first * 10 - 1e-9), math.ceil(last * 10 - 1e-9)):
+        scale = 512.0 * 2 ** (step / 10)
+        for index in order:
+            if zooms[index] is not None:
+                continue
+            (ux, uy), (left, top, right, bottom) = units[index], extents[index]
+            if not any(
+                left - extents[other][2]
+                < (units[other][0] - ux) * scale
+                < right - extents[other][0]
+                and top - extents[other][3]
+                < (units[other][1] - uy) * scale
+                < bottom - extents[other][1]
+                for other in kept
+            ):
+                zooms[index] = step / 10
+                kept.append(index)
+    return zooms
+
+
 @pytest.mark.parametrize(("name", "points"), POINT_SETS, ids=IDS)
-def test_label_zooms_match(name: str, points: list[tuple[float, float]]) -> None:
+def test_label_staging_matches_the_step_by_step_placement(
+    name: str, points: list[tuple[float, float]]
+) -> None:
+    """Every anchor and baseline, mixed text and sizes, a shuffled order and a
+    range that starts and stops part-way through a zoom."""
     rng = random.Random(name)
-    words = ["A", "Peak", "Long label text", "Two\nlines", "Ünïcødé name"]
-    labels = [(lon, lat, rng.choice(words)) for lon, lat in points]
-    for font_px in (8.0, 12.0, 20.0):
-        assert label_min_zoom(labels, font_px) == _old_label_min_zoom(labels, font_px)
+    points = points[:120]  # the step-by-step oracle is quadratic
+    words = ["A", "934", "Long label text", "Two\nlines", "Ünïcødé name", "東京"]
+    order = list(range(len(points)))
+    rng.shuffle(order)
+    for anchor, baseline in (("middle", "center"), ("start", "top"), ("end", "bottom")):
+        extents = [
+            label_extent(
+                rng.choice(words),
+                rng.choice((8.0, 12.0, 20.0)),
+                rng.random() < 0.3,
+                (3.0, 1.0),
+                anchor,
+                baseline,
+            )
+            for _ in points
+        ]
+        for first, last in ((0.0, 20.0), (3.35, 14.5)):
+            assert stage_labels(
+                points, extents, first, last, order
+            ) == _stepwise_staging(points, extents, first, last, order), (
+                name,
+                anchor,
+                first,
+                last,
+            )
 
 
 def _layer(points: list[tuple[float, float]], **overrides: object) -> ExportLayer:
@@ -453,12 +482,16 @@ def test_whole_layer_matches_and_stacks_are_noted(
         layer = _layer(points, **overrides)
         result, stacked, _repeated = declutter_noting_stacks(layer, 12.0)
         expected = _old_declutter_layer(layer, 12.0)
-        assert result == expected, (name, overrides)
-        assert (result is layer) is (expected is layer)
+        assert dataclasses.replace(result, label_zooms=None) == expected, (
+            name,
+            overrides,
+        )
+        if result.label_zooms is None:
+            assert (result is layer) is (expected is layer)
         # The report asks only of a clustered layer.
         if result.cluster_max_zoom is not None:
             assert stacked is _old_has_stacks(result), (name, overrides)
-        assert declutter.declutter_layer(layer, 12.0) == expected
+        assert declutter.declutter_layer(layer, 12.0) == result
 
 
 def test_the_clash_budget_is_the_share_rule_exactly() -> None:
@@ -623,7 +656,9 @@ def test_sites_a_float_from_the_seventh_decimal_match(
     ):
         layer = _layer(points, **overrides)
         result, stacked, _repeated = declutter_noting_stacks(layer, 12.0)
-        assert result == _old_declutter_layer(layer, 12.0), (name, overrides)
+        assert dataclasses.replace(result, label_zooms=None) == _old_declutter_layer(
+            layer, 12.0
+        ), (name, overrides)
         assert result.cluster_max_zoom is not None, name
         assert stacked is _old_has_stacks(result), (name, overrides)
 

@@ -1,17 +1,18 @@
-"""Where on the zoom scale labels stop piling up, and where points stop merging.
+"""The zoom each label has room from, and where points stop merging.
 
 QGIS hides a label that would collide with another; the web map has no such
 step and draws them all, so a dense layer zoomed out is a pile of text. The
-runtime has no collision setting either. What it does have is a per-layer zoom
-range and point clustering, so this works out the zoom at which a layer's
-labels mostly fit - and hides them until then - and the zoom at which a dense
+runtime has no collision setting either. What it does have is a per-feature
+minimum zoom (`min-zoom-field`) and point clustering, so this works out the
+zoom from which each label has room - placed zoom by zoom, the way a labeller
+places them, so a label once shown stays shown - and the zoom at which a dense
 point layer's markers have room, clustering them into count bubbles until
 then.
 
 Pure, so it is measured rather than guessed: positions go through the same
-Web Mercator the map uses, and a label's size is estimated from its text and
-font size. Estimated, not measured - the browser's font is not known here -
-which is why the rule asks for most labels to fit, not every one.
+Web Mercator the map uses, and a label's size is estimated from its text, font
+size and box. Estimated, not measured - the browser's font is not known here -
+so the widths are a common sans-serif's.
 
 Copyright (C) 2026 NIKA
 SPDX-License-Identifier: GPL-2.0-or-later
@@ -21,14 +22,15 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import unicodedata
 from collections.abc import Sequence
 
 from .export_ir import ExportLayer, GeometryKind
 from .label_points import (
-    GLYPH_WIDTH,
     LABEL_PROPERTY,
     RepeatedLabels,
     build_label_collection_noting_repeats,
+    label_box_padding,
 )
 from .zoom_range import WORLD_PIXELS_AT_ZOOM_0
 
@@ -43,8 +45,38 @@ FIT_SHARE = 0.9
 # Past this nothing is gained: the runtime's own zoom range tops out near here.
 MAX_ZOOM = 18
 
-_LINE_HEIGHT = 1.3
 _PADDING_PX = 4.0
+
+# Labels are placed a tenth of a zoom at a time: whole zooms hid labels that
+# had room at x.1 to x.9 of the zoom below. The runtime gates on the exact
+# fractional zoom, so a label placed at 12.8 shows from 12.8.
+STEPS_PER_ZOOM = 10
+
+# The last zoom a label is placed by: deck.gl's own deepest zoom. A label that
+# has no room by then sits on another one (most often at the very same spot),
+# and is left out.
+LABEL_MAX_ZOOM = 20.0
+
+# The clear space kept between two labels, in pixels.
+_LABEL_GAP_PX = 2.0
+
+# Advance widths of Helvetica (Arial and Liberation Sans share them), in
+# thousandths of the font size, for printable ASCII from the space on. Measured
+# fonts differ - a browser without the label's font falls back to its own - so
+# this is a middle: narrower than a monospace, wider than Times.
+_ASCII_WIDTHS = (
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+)  # fmt: skip
+# Anything else: a wide (CJK) character is a full em, the rest an average one.
+_WIDE_GLYPH = 1.0
+_OTHER_GLYPH = 0.6
+# Bold widens a sans-serif by about this much.
+_BOLD = 1.08
 
 
 def _unit(lon: float, lat: float) -> tuple[float, float]:
@@ -179,69 +211,173 @@ def _first_zoom_that_fits(
     return high
 
 
-def label_min_zoom(
-    labels: Sequence[tuple[float, float, str]], font_px: float
-) -> int | None:
-    """The zoom from which a layer's labels mostly fit, or `None` if they always do.
-
-    `labels` is `(lon, lat, text)` for each label point.
-    """
-    if len(labels) < 2:
-        return None
-    points = [(lon, lat) for lon, lat, _ in labels]
-    sizes = [_label_box(text, font_px) for _, _, text in labels]
-    return _first_zoom_that_fits(*_distinct(points, sizes))
-
-
-def _label_box(text: str, font_px: float) -> tuple[float, float]:
-    """A label's estimated width and height in pixels, padding included."""
-    # A wrapped label is as wide as its longest line and a line taller per
-    # break.
-    lines = text.split("\n")
-    return (
-        max(1, *(len(line) for line in lines)) * GLYPH_WIDTH * font_px + _PADDING_PX,
-        len(lines) * _LINE_HEIGHT * font_px + _PADDING_PX,
-    )
+def _glyph_width(char: str) -> float:
+    """One character's advance as a share of the font size."""
+    code = ord(char)
+    if 32 <= code < 127:
+        return _ASCII_WIDTHS[code - 32] / 1000
+    base = unicodedata.normalize("NFD", char)[0]  # "é" is as wide as "e"
+    if 32 <= ord(base) < 127:
+        return _ASCII_WIDTHS[ord(base) - 32] / 1000
+    if unicodedata.east_asian_width(char) in ("W", "F"):
+        return _WIDE_GLYPH
+    return _OTHER_GLYPH
 
 
-def repeats_have_room(
-    labels: Sequence[tuple[float, float, str]],
-    neighbours: Sequence[tuple[int, int]],
+def label_extent(
+    text: str,
     font_px: float,
-) -> int | None:
-    """The zoom from which no label overlaps the next one along its line, or
-    `None` if none ever does.
+    bold: bool = False,
+    padding: tuple[float, float] = (0.0, 0.0),
+    anchor: str = "middle",
+    baseline: str = "center",
+) -> tuple[float, float, float, float]:
+    """A label's box around its point, in pixels: left, top, right, bottom,
+    with y down, the gap kept from other labels included.
 
-    `neighbours` pairs the indexes into `labels` (`(lon, lat, text)`) of labels
-    that follow each other along one line (`label_points.RepeatedLabels`).
-    Repeats are fixed along the line, so zoomed out they close up into a smear
-    of one name; the greedy share in `label_min_zoom` would let a few long
-    lines do that among many short ones, so every pair is held to it. Two
-    boxes `dx` and `dy` apart in the unit world stop overlapping once one of
-    those gaps, times the world's width in pixels, covers the box's width or
-    height. That width is the runtime's own, `512 * 2**zoom`
-    (`zoom_range.WORLD_PIXELS_AT_ZOOM_0`), not the 256 the greedy share
-    counts in: exact here rather than a zoom cautious, so a lone line's
-    repeats have room at the view the map opens on.
+    The runtime's text box: as wide as the longest line plus the box's
+    padding, a font size tall per line plus padding. `anchor` and
+    `baseline` are where the point sits on it, as the label layer places it.
+    A shared offset moves every label alike, so it changes no overlap and is
+    left out.
     """
-    zoom = 0
-    for first, second in neighbours:
-        lon_a, lat_a, text = labels[first]
-        lon_b, lat_b, _ = labels[second]
-        (xa, ya), (xb, yb) = _unit(lon_a, lat_a), _unit(lon_b, lat_b)
-        width, height = _label_box(text, font_px)
-        gaps = [
-            size / gap
-            for size, gap in ((width, abs(xb - xa)), (height, abs(yb - ya)))
-            if gap > 0
-        ]
-        if not gaps:
-            return MAX_ZOOM
-        needed = math.ceil(math.log2(min(gaps) / WORLD_PIXELS_AT_ZOOM_0))
-        if needed >= MAX_ZOOM:
-            return MAX_ZOOM
-        zoom = max(zoom, needed)
-    return zoom or None
+    lines = text.split("\n")
+    width = max(sum(_glyph_width(char) for char in line) for line in lines)
+    width = width * font_px * (_BOLD if bold else 1.0) + 2 * padding[0] + _LABEL_GAP_PX
+    height = len(lines) * font_px + 2 * padding[1] + _LABEL_GAP_PX
+    left = {"start": 0.0, "end": -width}.get(anchor, -width / 2)
+    top = {"top": 0.0, "bottom": -height}.get(baseline, -height / 2)
+    return left, top, left + width, top + height
+
+
+# A label kept on the map: its unit-world position and its box around it.
+_Kept = tuple[float, float, float, float, float, float]
+
+
+def stage_labels(
+    points: Sequence[tuple[float, float]],
+    extents: Sequence[tuple[float, float, float, float]],
+    first: float = 0.0,
+    last: float = LABEL_MAX_ZOOM,
+    order: Sequence[int] | None = None,
+) -> list[float | None]:
+    """The zoom from which each label shows, or `None` for one never shown.
+
+    `points` are the labels' (lon, lat), `extents` their boxes
+    (`label_extent`). Placed as a labeller places them, at every tenth of a
+    zoom from `first` up to (not including) `last`: the labels already shown
+    first, then each other one in `order` (default: as given), kept if it
+    overlaps none kept before it. So a label once shown stays shown as the map
+    zooms in, and where two collide the one earlier in `order` wins.
+
+    Rather than every label at every step, a label that does not fit waits
+    for the step its blockers part from: until then it cannot fit, as labels
+    once kept stay kept. A grid of cells one box wide and one box tall,
+    rebuilt at each whole zoom, finds the labels near each one. The result is exactly the step-by-step
+    placement's (`tests/unit/test_declutter_oracle.py`).
+    """
+    count = len(points)
+    zooms: list[float | None] = [None] * count
+    if not count:
+        return zooms
+    units = [_unit(lon, lat) for lon, lat in points]
+    xs = [x for x, _ in units]
+    ys = [y for _, y in units]
+    lefts = [extent[0] for extent in extents]
+    tops = [extent[1] for extent in extents]
+    rights = [extent[2] for extent in extents]
+    bottoms = [extent[3] for extent in extents]
+    width = max(right - left for left, right in zip(lefts, rights))
+    height = max(bottom - top for top, bottom in zip(tops, bottoms))
+    rank_of = [0] * count
+    for rank, index in enumerate(range(count) if order is None else order):
+        rank_of[index] = rank
+    start = math.ceil(first * STEPS_PER_ZOOM - 1e-9)
+    stop = math.ceil(last * STEPS_PER_ZOOM - 1e-9)
+    if stop <= start:
+        return zooms
+    # The labels to try at each step, from `start`: everyone at the first.
+    waiting: list[list[int]] = [[] for _ in range(stop - start)]
+    waiting[0] = sorted(range(count), key=rank_of.__getitem__)
+    # Each kept label as its position and box, filed by grid cell.
+    placed: list[_Kept] = []
+    grid: dict[int, list[_Kept]] = {}
+    filed = grid.get
+    level = -1
+    cell_x = cell_y = 0.0
+    for step in range(start, stop):
+        trying = waiting[step - start]
+        if not trying:
+            continue
+        if step // STEPS_PER_ZOOM != level:
+            # Within a whole zoom the world at most doubles, so a cell one box
+            # across (and one tall) at its start is one to two throughout, and
+            # every box a label overlaps is in its own cell or a neighbouring
+            # one.
+            level = step // STEPS_PER_ZOOM
+            cell_x = width / (WORLD_PIXELS_AT_ZOOM_0 * 2**level)
+            cell_y = height / (WORLD_PIXELS_AT_ZOOM_0 * 2**level)
+            grid.clear()
+            for kept in placed:
+                kept_key = int(kept[0] // cell_x) * _ROW + int(kept[1] // cell_y)
+                grid.setdefault(kept_key, []).append(kept)
+        if step > start:
+            trying.sort(key=rank_of.__getitem__)
+        scale = WORLD_PIXELS_AT_ZOOM_0 * 2 ** (step / STEPS_PER_ZOOM)
+        zoom = step / STEPS_PER_ZOOM
+        log2 = math.log2
+        for index in trying:
+            ux, uy = xs[index], ys[index]
+            left, top = lefts[index], tops[index]
+            right, bottom = rights[index], bottoms[index]
+            key = int(ux // cell_x) * _ROW + int(uy // cell_y)
+            wait = -1.0
+            for neighbour in _NEIGHBOURS:
+                for kx, ky, k_left, k_top, k_right, k_bottom in filed(
+                    key + neighbour, ()
+                ):
+                    du, dv = kx - ux, ky - uy
+                    if (
+                        left - k_right < du * scale < right - k_left
+                        and top - k_bottom < dv * scale < bottom - k_top
+                    ):
+                        # They part once the gap along one axis, times the
+                        # world's width, covers what the boxes reach towards
+                        # each other along it.
+                        needed = (
+                            (right - k_left) / du
+                            if du > 0
+                            else (k_right - left) / -du
+                            if du < 0
+                            else math.inf
+                        )
+                        if dv > 0:
+                            needed = min(needed, (bottom - k_top) / dv)
+                        elif dv < 0:
+                            needed = min(needed, (k_bottom - top) / -dv)
+                        if needed == math.inf:
+                            wait = math.inf
+                        else:
+                            parts = math.ceil(
+                                STEPS_PER_ZOOM * log2(needed / WORLD_PIXELS_AT_ZOOM_0)
+                            )
+                            if parts > wait:
+                                wait = parts
+            if wait < 0:
+                zooms[index] = zoom
+                entry = (ux, uy, left, top, right, bottom)
+                placed.append(entry)
+                kept_list = filed(key)
+                if kept_list is None:
+                    grid[key] = [entry]
+                else:
+                    kept_list.append(entry)
+            elif wait < stop:
+                # Never this step again: a float a hair short of parting would
+                # otherwise loop.
+                waiting[max(int(wait), step + 1) - start].append(index)
+        waiting[step - start] = []
+    return zooms
 
 
 def cluster_max_zoom(
@@ -303,7 +439,8 @@ def _point_positions(
 
 
 def declutter_layer(layer: ExportLayer, default_font_px: float) -> ExportLayer:
-    """`layer` with its `cluster_max_zoom` and `label_min_zoom` filled in.
+    """`layer` with its `cluster_max_zoom`, `label_min_zoom` and `label_zooms`
+    filled in.
 
     See `declutter_noting_stacks`, which also says whether the clustered
     points include stacks, and what repeating the labels came to.
@@ -314,16 +451,16 @@ def declutter_layer(layer: ExportLayer, default_font_px: float) -> ExportLayer:
 def declutter_noting_stacks(
     layer: ExportLayer, default_font_px: float
 ) -> tuple[ExportLayer, bool, RepeatedLabels]:
-    """`layer` with its `cluster_max_zoom` and `label_min_zoom` filled in,
-    whether it clusters points of which some share one spot, from the
+    """`layer` with its `cluster_max_zoom`, `label_min_zoom` and `label_zooms`
+    filled in, whether it clusters points of which some share one spot, from the
     positions already read rather than a second pass over them, and what
     repeating its line labels came to.
 
+    Each label shows from the zoom it has room (`stage_labels`), in
+    `label_zooms`; a repeat along a line yields to every other label.
     Labels of a clustered layer wait until bubbles stop merging separate
     sites: a count bubble over several places wearing one place's name would
     be wrong. A stack at one spot never splits, and does not hold them back.
-    Labels repeated along a line wait until the repeats stop overlapping; the
-    share of labels that must have room counts each line once.
 
     A label limit at or below the layer's own minimum zoom changes nothing on
     the map, so it is left out rather than reported.
@@ -355,6 +492,7 @@ def declutter_noting_stacks(
                     sites = sites_part_zoom(positions, radius)
 
     labels: int | None = None
+    zooms: tuple[float | None, ...] | None = None
     labeling = layer.labeling
     if labeling.enabled and labeling.field_name:
         font_px = labeling.font_size or default_font_px
@@ -370,35 +508,51 @@ def declutter_noting_stacks(
             font_px=font_px,
         )
         if collection is not None:
-            placed = [
-                (
-                    float(f["geometry"]["coordinates"][0]),
-                    float(f["geometry"]["coordinates"][1]),
-                    str(f["properties"][LABEL_PROPERTY]),
-                )
-                for f in collection["features"]
-            ]
-            labels = label_min_zoom(
-                [
-                    label
-                    for index, label in enumerate(placed)
-                    if index not in repeated.extras
-                ],
-                font_px,
-            )
-            room = repeats_have_room(placed, repeated.neighbours, font_px)
-            if room is not None:
-                labels = max(labels or 0, room)
+            low, high = layer.visible_zoom_range or (0.0, LABEL_MAX_ZOOM)
             if sites is not None:
-                labels = max(labels or 0, sites + 1)
-            floor = layer.visible_zoom_range[0] if layer.visible_zoom_range else 0.0
-            if labels is not None and labels <= floor:
+                labels = sites + 1
+            if labels is not None and labels <= low:
                 labels = None
+            features = collection["features"]
+            padding = label_box_padding(labeling) or (0.0, 0.0)
+            # Each line's middle label first, its repeats after every other
+            # label: a repeat never keeps another feature's name off the map.
+            order = [i for i in range(len(features)) if i not in repeated.extras]
+            order += sorted(repeated.extras)
+            staged = stage_labels(
+                [
+                    (
+                        float(f["geometry"]["coordinates"][0]),
+                        float(f["geometry"]["coordinates"][1]),
+                    )
+                    for f in features
+                ],
+                [
+                    label_extent(
+                        str(f["properties"][LABEL_PROPERTY]),
+                        font_px,
+                        labeling.bold,
+                        padding,
+                        labeling.anchor,
+                        labeling.baseline,
+                    )
+                    for f in features
+                ],
+                first=max(low, float(labels or 0)),
+                last=min(high, LABEL_MAX_ZOOM),
+                order=order,
+            )
+            # Every label shown wherever the layer's labels show: nothing to
+            # stage.
+            if any(zoom != staged[0] for zoom in staged) or staged[0] is None:
+                zooms = tuple(staged)
 
-    if clusters is None and labels is None:
+    if clusters is None and labels is None and zooms is None:
         return layer, stacked, repeated
     return (
-        dataclasses.replace(layer, cluster_max_zoom=clusters, label_min_zoom=labels),
+        dataclasses.replace(
+            layer, cluster_max_zoom=clusters, label_min_zoom=labels, label_zooms=zooms
+        ),
         stacked,
         repeated,
     )

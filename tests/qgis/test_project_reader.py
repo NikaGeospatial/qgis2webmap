@@ -724,11 +724,11 @@ class TestDeclutter:
         assert subjects["Markers of 'towns'"].status is FidelityStatus.APPROXIMATED
         assert subjects["Labels on 'towns'"].layer_id == layer.id()
 
-    def test_labels_with_no_room_inside_the_layers_range_count_as_off(
+    def test_labels_with_no_room_inside_the_layers_range_are_left_out(
         self, project, make_memory_layer
     ) -> None:
-        """Left out of the map, so left out everywhere: switcher, facts and the
-        terrain note must not treat the layer as labelled."""
+        """One label of a tight row has room zoomed right out; the rest never
+        do before the layer hides, and the report counts them."""
         layer = make_memory_layer(
             "towns",
             features=[(f"Town {i}", [i * 0.001, 0.0]) for i in range(50)],
@@ -747,10 +747,12 @@ class TestDeclutter:
 
         read = read_project(project, report).layers[0]
 
-        assert read.labeling.enabled is False
-        assert read.label_min_zoom is None
+        assert read.labeling.enabled is True
+        assert read.label_zooms is not None
+        assert sum(zoom is not None for zoom in read.label_zooms) == 1
         rows = [i for i in report.items if i.subject == "Labels on 'towns'"]
-        assert [row.status for row in rows] == [FidelityStatus.UNSUPPORTED]
+        assert [row.status for row in rows] == [FidelityStatus.APPROXIMATED]
+        assert "49 of 50 labels" in rows[0].detail
 
     def _towns(self, project, make_memory_layer):
         layer = make_memory_layer(

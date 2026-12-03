@@ -63,6 +63,7 @@ from .label_points import (
     LABEL_PROPERTY,
     build_label_collection,
     collect_character_set,
+    label_box_padding,
 )
 from .zoom_range import ZOOM_CEILING, ZOOM_FLOOR
 
@@ -772,11 +773,16 @@ def _zoom_range_attribute(layer: ExportLayer) -> tuple[str, str] | None:
 
 
 def labels_never_fit(layer: ExportLayer) -> bool:
-    """Whether a layer's labels only have room past the last zoom it shows at.
+    """Whether none of a layer's labels has room before the last zoom it shows at.
 
     Drawn anyway they would pile up across the whole range - what waiting for
-    `label_min_zoom` is there to prevent - so they are left out instead.
+    `label_min_zoom` and `label_zooms` is there to prevent - so they are left
+    out instead.
     """
+    if layer.label_zooms is not None and all(
+        zoom is None for zoom in layer.label_zooms
+    ):
+        return True
     if layer.label_min_zoom is None:
         return False
     high = layer.visible_zoom_range[1] if layer.visible_zoom_range else ZOOM_CEILING
@@ -799,6 +805,36 @@ def _label_zoom_range_attribute(layer: ExportLayer) -> tuple[str, str] | None:
         # ceiling.
         return _zoom_range_attribute(layer)
     return ("visible-zoom-range", f"[{_number(low)}, {_number(high)}]")
+
+
+# The label point property the label layer's `min-zoom-field` reads.
+MIN_ZOOM_PROPERTY = "minzoom"
+
+
+def _staged(
+    collection: dict[str, Any], zooms: tuple[float | None, ...]
+) -> dict[str, Any]:
+    """`collection` with each label's zoom in `MIN_ZOOM_PROPERTY`, and the
+    labels that never have room left out.
+
+    `zooms` was worked out from the same label points (`core.declutter`), so
+    a count that differs means the two were built differently - an error,
+    not something to paper over by guessing which zoom is whose.
+    """
+    features = collection["features"]
+    if len(features) != len(zooms):
+        raise ValueError(f"{len(zooms)} label zooms for {len(features)} label points")
+    return {
+        **collection,
+        "features": [
+            {
+                **feature,
+                "properties": {**feature["properties"], MIN_ZOOM_PROPERTY: zoom},
+            }
+            for feature, zoom in zip(features, zooms)
+            if zoom is not None
+        ],
+    }
 
 
 def _class_symbols(renderer: RendererSpec) -> list[SymbolSpec]:
@@ -1787,6 +1823,8 @@ def build_label_element(
     )
     if collection is None:
         return ""
+    if layer.label_zooms is not None:
+        collection = _staged(collection, layer.label_zooms)
 
     inner = indent + "  "
     color = labeling.color or DEFAULT_LABEL_COLOR
@@ -1899,11 +1937,9 @@ def build_label_element(
     # is not the same shape as a halo, but it is legible on anything, and the
     # Fidelity tab says which one the map got.
     box_color = labeling.background_color
-    pad_x, pad_y = labeling.background_padding
+    pad_x, pad_y = label_box_padding(labeling) or (0.0, 0.0)
     if halo_box and labeling.halo_color is not None:
         box_color = replace(labeling.halo_color, a=HALO_BOX_ALPHA)
-        pad_x = max(3.0, labeling.halo_width)
-        pad_y = max(1.0, labeling.halo_width / 2)
     if box_color is not None:
         attributes.append(("background", "true"))
         attributes.append(("get-background-color", color_literal(box_color)))
@@ -1926,6 +1962,12 @@ def build_label_element(
     zoom_range = _label_zoom_range_attribute(layer)
     if zoom_range is not None:
         attributes.append(zoom_range)
+
+    # Each label from the zoom it has room (`core.declutter.stage_labels`),
+    # gated by the runtime on the live zoom: nothing is rewritten as the map
+    # zooms, and labels appear during a zoom rather than after it.
+    if layer.label_zooms is not None:
+        attributes.append(("min-zoom-field", MIN_ZOOM_PROPERTY))
 
     payload = json_for_script(collection)
 

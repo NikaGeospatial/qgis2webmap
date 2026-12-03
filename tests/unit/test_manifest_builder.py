@@ -2778,6 +2778,41 @@ class TestDeclutter:
         layer = replace(self.LABELLED, label_min_zoom=11)
         assert "visible-zoom-range" not in build_layer_element(layer)
 
+    def _label_rows(self, element: str) -> list[dict[str, object]]:
+        payload = element.split('<script type="application/json">')[1]
+        return [
+            feature["properties"]
+            for feature in json.loads(payload.split("</script>")[0])["features"]
+        ]
+
+    def test_each_label_carries_the_zoom_it_shows_from(self) -> None:
+        """The runtime gates each label on the live zoom from its own
+        `minzoom`; a label that never has room is left out."""
+        count = len(self._label_rows(build_label_element(self.LABELLED)))
+        zooms = tuple([0.0, 12.8, None] * count)[:count]
+        element = build_label_element(replace(self.LABELLED, label_zooms=zooms))
+        assert 'min-zoom-field="minzoom"' in element
+        rows = self._label_rows(element)
+        assert [row["minzoom"] for row in rows] == [z for z in zooms if z is not None]
+
+    def test_unstaged_labels_have_no_zoom_field(self) -> None:
+        element = build_label_element(self.LABELLED)
+        assert "min-zoom-field" not in element
+        assert all("minzoom" not in row for row in self._label_rows(element))
+
+    def test_labels_none_of_which_has_room_are_left_out(self) -> None:
+        count = len(self._label_rows(build_label_element(self.LABELLED)))
+        layer = replace(self.LABELLED, label_zooms=(None,) * count)
+        assert build_label_element(layer) == ""
+
+    def test_zooms_for_other_label_points_are_an_error(self) -> None:
+        """Zooms worked out for a different set of label points would put
+        each label's zoom on another label."""
+        count = len(self._label_rows(build_label_element(self.LABELLED)))
+        layer = replace(self.LABELLED, label_zooms=(0.0,) * (count + 1))
+        with pytest.raises(ValueError):
+            build_label_element(layer)
+
     def test_a_clustered_layers_popup_opens_on_points_only(self) -> None:
         layer = make_layer(
             cluster_max_zoom=9,

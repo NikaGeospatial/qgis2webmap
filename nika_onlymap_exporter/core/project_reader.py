@@ -896,16 +896,39 @@ def _declutter(
                 labeling=dataclasses.replace(layer.labeling, enabled=False),
                 label_min_zoom=None,
             )
-        elif layer.label_min_zoom is not None:
+        elif layer.label_zooms is not None or layer.label_min_zoom is not None:
             report.approximated(
                 f"Labels on '{layer.name}'",
-                "QGIS hides labels that would overlap; the web map cannot, so "
-                f"these labels show from zoom {layer.label_min_zoom}, where most "
-                "of them have room.",
+                _staged_labels_note(layer),
                 layer.layer_id,
             )
         decluttered.append(layer)
     return decluttered
+
+
+def _staged_labels_note(layer: ExportLayer) -> str:
+    """What the Fidelity tab says about a layer whose labels are held back."""
+    parts = []
+    if layer.label_zooms is not None:
+        parts.append(
+            "QGIS hides labels that would overlap, and so does the web map, zoom "
+            "by zoom: each label shows from the zoom where it has room, so more "
+            "appear as you zoom in. QGIS chooses afresh at every scale and "
+            "follows label priorities; the web map keeps a label once shown, and "
+            "where two collide the one that comes first in the layer wins."
+        )
+        never = sum(zoom is None for zoom in layer.label_zooms)
+        if never:
+            parts.append(
+                f"{never:,} of {len(layer.label_zooms):,} labels sit on top of "
+                "another one at every zoom this layer shows at, and are left out."
+            )
+    if layer.label_min_zoom is not None:
+        parts.append(
+            f"No label shows before zoom {layer.label_min_zoom}, where the count "
+            "bubbles have split, so a bubble never wears one point's name."
+        )
+    return " ".join(parts)
 
 
 def _resolve_live(

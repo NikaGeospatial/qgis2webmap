@@ -31,7 +31,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from .export_ir import LineLabelRepeat
+from .export_ir import LabelingSpec, LineLabelRepeat
 
 # The property name label points carry. Deliberately not the source field name:
 # the field could be called "type" or "id" and collide with something the
@@ -63,6 +63,19 @@ MAX_LABELS_PER_LAYER = 5_000
 # Average glyph width as a share of the font size, for a typical sans-serif:
 # how wide a label is estimated to be, here and in `declutter`.
 GLYPH_WIDTH = 0.6
+
+
+def label_box_padding(labeling: LabelingSpec) -> tuple[float, float] | None:
+    """The padding of the box a label is drawn in, or `None` when it has none.
+
+    A QGIS background is the box; a buffer (halo) with no background is drawn
+    as one too, in the buffer's colour (`manifest_builder.build_label_element`).
+    """
+    if labeling.background_color is not None:
+        return labeling.background_padding
+    if labeling.halo_width and labeling.halo_color is not None:
+        return max(3.0, labeling.halo_width), max(1.0, labeling.halo_width / 2)
+    return None
 
 
 def _ring_centroid(ring: Sequence[Sequence[float]]) -> tuple[float, float] | None:

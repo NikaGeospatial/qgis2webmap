@@ -268,21 +268,26 @@ def _line_layer(features, repeat) -> ExportLayer:
 
 
 class TestRepeatsWaitForRoom:
-    """Repeats are fixed along the line, so zoomed out they close up. The
-    labels wait for the zoom where no repeat overlaps the next."""
+    """Repeats are fixed along the line, so zoomed out they close up. Each
+    repeat waits for the zoom where it has room, and gives way to every
+    other label."""
 
-    def test_the_zoom_is_where_neighbours_stop_overlapping(self) -> None:
-        # "Main" at 12 px is 4 * 0.6 * 12 + 4 = 32.8 px wide; two labels a
-        # degree apart on the equator are 1/360 of the runtime's 512 * 2**zoom
-        # pixel world apart, so they clear each other from zoom 5.
-        labels = [(0.0, 0.0, "Main"), (1.0, 0.0, "Main")]
-        assert declutter.repeats_have_room(labels, [(0, 1)], 12.0) == 5
-        assert 512 * 2**5 / 360 >= 32.8 > 512 * 2**4 / 360
+    def test_a_repeat_shows_from_where_it_clears_its_neighbour(self) -> None:
+        # Two labels a degree apart on the equator are 1/360 of the runtime's
+        # 512 * 2**zoom pixel world apart; the second shows from the tenth of
+        # a zoom at which that covers the two half boxes and the gap between.
+        labels = [(0.0, 0.0), (1.0, 0.0)]
+        extent = declutter.label_extent("Main", 12.0)
+        zooms = declutter.stage_labels(labels, [extent, extent])
+        assert zooms[0] == 0.0 and zooms[1] is not None
+        width = extent[2] - extent[0]
+        assert 512 * 2 ** zooms[1] / 360 >= width > 512 * 2 ** (zooms[1] - 0.1) / 360
 
-    def test_a_few_long_lines_cannot_smear_inside_the_fit_share(self) -> None:
+    def test_a_few_long_lines_cannot_smear(self) -> None:
         """255 short lines spread over the world and one long one whose
-        twenty repeats crowd: under a tenth of the labels, which the greedy
-        share alone lets through, so without the room check they would smear."""
+        twenty repeats crowd: every other label shows, and the long line's
+        repeats show a few at a time as they get room, never on top of each
+        other."""
         short = [
             _line((lon, lat), (lon + 0.01, lat))
             for lon in range(-170, 170, 20)
@@ -293,19 +298,32 @@ class TestRepeatsWaitForRoom:
         layer = declutter.declutter_layer(
             _line_layer([*short, long_line], repeat), default_font_px=12
         )
-        without = declutter.declutter_layer(
-            _line_layer([*short, long_line], None), default_font_px=12
-        )
         built, repeated = build_label_collection_noting_repeats(
             layer.geojson, "name", plane="degrees", repeat=repeat, font_px=12.0
         )
-        placed = [
-            (*f["geometry"]["coordinates"], f["properties"][LABEL_PROPERTY])
-            for f in built["features"]
+        assert layer.label_zooms is not None
+        assert len(layer.label_zooms) == len(built["features"])
+        repeats = sorted(repeated.extras)
+        assert repeats
+        others = [i for i in range(len(built["features"])) if i not in repeated.extras]
+        assert all(layer.label_zooms[i] is not None for i in others)
+        road = [
+            i
+            for i, feature in enumerate(built["features"])
+            if feature["properties"][LABEL_PROPERTY] == "Long road"
         ]
-        room = declutter.repeats_have_room(placed, repeated.neighbours, 12.0)
-        assert room is not None and room > (without.label_min_zoom or 0)
-        assert layer.label_min_zoom == room
+        assert len({layer.label_zooms[i] for i in road}) > 3
+        extent = declutter.label_extent("Long road", 12.0)
+        for step in range(200):
+            zoom = step / 10
+            shown = sorted(
+                built["features"][i]["geometry"]["coordinates"][0]
+                for i in road
+                if (z := layer.label_zooms[i]) is not None and z <= zoom
+            )
+            # One row along the equator: neighbours a box apart at least.
+            gaps = [(b - a) / 360 * 512 * 2**zoom for a, b in zip(shown, shown[1:])]
+            assert all(gap >= extent[2] - extent[0] - 1e-6 for gap in gaps), zoom
 
     def test_a_lone_roads_repeats_show_on_the_view_the_map_opens_on(self) -> None:
         """A 10 km road at 50 degrees north, alone on its layer: the reader
@@ -333,10 +351,12 @@ class TestRepeatsWaitForRoom:
         )
         decluttered = declutter.declutter_layer(layer, default_font_px=12)
         opening = math.log2(360.0 / span)
-        assert decluttered.label_min_zoom is not None
-        assert decluttered.label_min_zoom <= opening
+        assert decluttered.label_zooms is not None
+        assert all(
+            zoom is not None and zoom <= opening for zoom in decluttered.label_zooms
+        )
 
-    def test_unrepeated_layers_declutter_as_before(self) -> None:
+    def test_unrepeated_layers_are_staged_too(self) -> None:
         lines = [_line((i * 0.001, 0.0), (i * 0.001 + 0.0005, 0.0)) for i in range(50)]
         layer = declutter.declutter_layer(_line_layer(lines, None), default_font_px=12)
-        assert layer.label_min_zoom is not None
+        assert layer.label_zooms is not None

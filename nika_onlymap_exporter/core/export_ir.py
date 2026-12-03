@@ -1377,6 +1377,11 @@ class ExportLayer:
     # count bubbles. `None` - the common case - means no limit and no clusters.
     label_min_zoom: int | None = None
     cluster_max_zoom: int | None = None
+    # The zoom each label shows from, in the order of the layer's label points
+    # (`label_points.build_label_collection`); `None` for a label that never
+    # has room, which is left out. `None` as a whole - the common case - means
+    # every label shows wherever the layer's labels do.
+    label_zooms: tuple[float | None, ...] | None = None
     # The dialog's per-layer "Cluster dense points". Off, `declutter` leaves the
     # layer's points as they are however crowded.
     cluster_allowed: bool = True
