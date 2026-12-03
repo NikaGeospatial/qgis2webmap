@@ -898,6 +898,60 @@ def single_line_label_map(runtime, tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
+def staged_label_map(runtime, tmp_path_factory):
+    """Two red "WWWW" labels 0.004 degrees apart on the equator, staged as the
+    reader stages them: the first shows from the start, the second only once
+    they have room, near zoom 14."""
+    from nika_onlymap_exporter.core.declutter import declutter_layer
+
+    geojson = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [lon, 0.0]},
+                "properties": {"name": "WWWW"},
+            }
+            for lon in (0.0, 0.004)
+        ],
+    }
+    layer = declutter_layer(
+        ExportLayer(
+            layer_id="pair",
+            name="Pair",
+            geometry_kind=GeometryKind.POINT,
+            source_kind=SourceKind.FILE,
+            feature_count=2,
+            geojson=geojson,
+            renderer=RendererSpec(
+                kind=RendererKind.SINGLE,
+                symbol=SymbolSpec(fill_color=Color(r=0, g=0, b=0), radius=2.0),
+            ),
+            labeling=LabelingSpec(
+                enabled=True,
+                field_name="name",
+                font_size=20.0,
+                bold=True,
+                color=Color(r=255, g=0, b=0),
+            ),
+            popup=PopupSpec(enabled=False),
+        ),
+        default_font_px=12.0,
+    )
+    assert layer.label_zooms is not None and layer.label_zooms[0] == 0.0
+    project = ExportProject(
+        title="staged",
+        layers=(layer,),
+        extent=Extent(west=-0.01, south=-0.01, east=0.014, north=0.01),
+        settings=ExportSettings(show_title=False, show_legend=False),
+    )
+    destination = tmp_path_factory.mktemp("staged")
+    return (
+        OnlyMapWriter(runtime_provider=runtime).write(project, destination).entry_path
+    )
+
+
+@pytest.fixture(scope="session")
 def unlabelled_map(runtime, tmp_path_factory):
     """The control: same map, labels off. Must draw no red at all."""
     return _labelled_map(

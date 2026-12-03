@@ -1086,6 +1086,56 @@ class TestLabelsActuallyDraw:
         assert self._red_pixels(page, unlabelled_map) == 0
 
 
+RED_PIXELS_AT = """
+async ([lon, lat, zoom]) => {
+  const el = document.querySelector('om-map');
+  el.flyTo([lon, lat], zoom);
+  const settled = await el.whenSettled({ timeout: 20000 });
+  if (!settled.settled) throw new Error('the map did not settle');
+  const url = await el.snapshot();
+  const img = new Image();
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+    img.src = url;
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let red = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i] > 180 && data[i + 1] < 80 && data[i + 2] < 80 && data[i + 3] > 200) {
+      red++;
+    }
+  }
+  return red;
+}
+"""
+
+
+class TestLabelsAppearAsTheyGetRoom:
+    """Each label shows from the zoom it has room (`min-zoom-field`), gated by
+    the runtime on the live zoom. Two labels that collide until about zoom 14:
+    one is drawn zoomed out, both once zoomed in - not neither, as when a
+    whole layer's labels waited for most of them to fit."""
+
+    def test_the_second_label_appears_when_there_is_room(
+        self, page, staged_label_map
+    ) -> None:
+        page.set_viewport_size({"width": 900, "height": 650})
+        open_map(page, staged_label_map)
+        require_webgl(page)
+        page.wait_for_selector("om-map canvas", timeout=30_000)
+        wait_until_drawn(page)
+        one = page.evaluate(RED_PIXELS_AT, [0.002, 0.0, 12])
+        both = page.evaluate(RED_PIXELS_AT, [0.002, 0.0, 15.5])
+        assert one > 0, "zoomed out, the first label should already show"
+        assert both > 1.6 * one, (one, both)
+
+
 # Red glyph pixels in a box around each of `points` ([lon, lat]), in CSS
 # pixels around where the map projects it.
 COUNT_RED_PIXELS_NEAR = """
