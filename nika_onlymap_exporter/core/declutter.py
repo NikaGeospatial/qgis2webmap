@@ -273,8 +273,9 @@ def stage_labels(
     Rather than every label at every step, a label that does not fit waits
     for the step its blockers part from: until then it cannot fit, as labels
     once kept stay kept. A grid of cells one box wide and one box tall,
-    rebuilt at each whole zoom, finds the labels near each one. The result is exactly the step-by-step
-    placement's (`tests/unit/test_declutter_oracle.py`).
+    rebuilt at each whole zoom, finds the labels near each one. The result
+    is exactly the step-by-step placement's
+    (`tests/unit/test_declutter_oracle.py`).
     """
     count = len(points)
     zooms: list[float | None] = [None] * count

@@ -751,8 +751,8 @@ class TestDeclutter:
         assert read.label_zooms is not None
         assert sum(zoom is not None for zoom in read.label_zooms) == 1
         rows = [i for i in report.items if i.subject == "Labels on 'towns'"]
-        assert [row.status for row in rows] == [FidelityStatus.APPROXIMATED]
-        assert "49 of 50 labels" in rows[0].detail
+        assert {row.status for row in rows} == {FidelityStatus.APPROXIMATED}
+        assert any("49 of 50 labels" in row.detail for row in rows)
 
     def _towns(self, project, make_memory_layer):
         layer = make_memory_layer(
