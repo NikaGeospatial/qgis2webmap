@@ -16,12 +16,12 @@
     "allowlist pragma to say so."
   ],
   "package": "@nika-js/onlymap",
-  "version": "0.13.4",
+  "version": "0.13.5",
   "license": "SEE LICENSE IN LICENSE.md",
   "files": {
     "onlymap.standalone.js": {
-      "sha256": "c016b3dc2274185c002a788fe29d8c04c9f832d1328ce85e4117816dd8c9a4b0", "_": "checksum of a public artifact # pragma: allowlist secret",
-      "bytes": 9350352
+      "sha256": "32d60ced7e961114dd42e78177552859b3e2365c6a32c71116efe29b8b143763", "_": "checksum of a public artifact # pragma: allowlist secret",
+      "bytes": 9358655
     },
     "onlymapjs.css": {
       "sha256": "dcc8a840d879480a816c2173e5dda6c4cf3693cd2532832fa5c6a199278ba822", "_": "checksum of a public artifact # pragma: allowlist secret",
