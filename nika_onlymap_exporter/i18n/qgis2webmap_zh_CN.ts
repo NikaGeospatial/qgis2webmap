@@ -136,22 +136,22 @@
       <translation>需要地图 {names} 为交互式。</translation>
     </message>
     <message>
-      <location filename="../core/cartograph_export.py" line="1895" />
+      <location filename="../core/cartograph_export.py" line="1896" />
       <source>Map data size</source>
       <translation>地图数据大小</translation>
     </message>
     <message>
-      <location filename="../core/cartograph_export.py" line="2245" />
+      <location filename="../core/cartograph_export.py" line="2246" />
       <source>Requested {wanted} dpi, drawn at {dpi} dpi ({width} x {height} pixels): at {wanted} dpi the picture this frame is drawn through (its frame line included) would be larger than memory can hold. Make the map smaller or ask for a lower resolution.</source>
       <translation>请求 {wanted} dpi，实际按 {dpi} dpi 绘制（{width} x {height} 像素）：按 {wanted} dpi，此画框的中间图片（含画框线）将超出内存所能容纳的大小。请缩小地图或要求较低的分辨率。</translation>
     </message>
     <message>
-      <location filename="../core/cartograph_export.py" line="2253" />
+      <location filename="../core/cartograph_export.py" line="2254" />
       <source>Requested {wanted} dpi, drawn at {dpi} dpi ({width} x {height} pixels): at {wanted} dpi this frame's picture would be larger than a browser can draw. Make the map smaller or ask for a lower resolution.</source>
       <translation>请求 {wanted} dpi，实际按 {dpi} dpi 绘制（{width} x {height} 像素）：按 {wanted} dpi，此画框的图片将超出浏览器能绘制的大小。请缩小地图或要求较低的分辨率。</translation>
     </message>
     <message>
-      <location filename="../core/cartograph_export.py" line="1896" />
+      <location filename="../core/cartograph_export.py" line="1897" />
       <source>The page carries {size} of vector data, which can leave the map blank for a long time while it opens, especially on a computer without a graphics card. Heaviest: {layers}. Simplify the geometry of those layers, or set the frame to Image in Map frames.</source>
       <translation>页面包含 {size} 矢量数据，打开时地图可能长时间空白，在没有显卡的电脑上尤其如此。最大的是：{layers}。请简化这些图层的几何，或在地图画框中将画框设为图片。</translation>
     </message>
@@ -949,7 +949,7 @@ Anything that cannot be translated exactly is reported in the log. If an item is
     </message>
     <message>
       <location filename="../processing/export_layout.py" line="147" />
-      <location filename="../processing/export_project.py" line="173" />
+      <location filename="../processing/export_project.py" line="176" />
       <source>Export even if some items are blocked</source>
       <translation>即使部分项被阻止也导出</translation>
     </message>
@@ -965,7 +965,7 @@ Anything that cannot be translated exactly is reported in the log. If an item is
     </message>
     <message>
       <location filename="../processing/export_layout.py" line="244" />
-      <location filename="../processing/export_project.py" line="364" />
+      <location filename="../processing/export_project.py" line="367" />
       <source>Tick 'Export even if some items are blocked' to export the rest anyway.</source>
       <translation>勾选“即使部分项被阻止也导出”即可仍然导出其余部分。</translation>
     </message>
@@ -985,12 +985,12 @@ Anything that cannot be translated exactly is reported in the log. If an item is
       <translation>布局的部分内容无法按原样导出：</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="186" />
+      <location filename="../processing/export_project.py" line="189" />
       <source>Open Web -&gt; QGIS2WebMap by NIKA once and run an export from the dialog. It shows the OnlyMap licence and installs the runtime, after which this algorithm works offline. On a machine with no internet access, install the runtime pack and set ONLYMAP_RUNTIME_DIR.</source>
       <translation>请打开“网络 -&gt; QGIS2WebMap by NIKA”一次，并在对话框中执行一次导出。它会显示 OnlyMap 许可证并安装运行时，之后此算法即可离线运行。在无法联网的电脑上，请安装运行时包并设置 ONLYMAP_RUNTIME_DIR。</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="193" />
+      <location filename="../processing/export_project.py" line="196" />
       <source>This project's web map is set to export only the features in the QGIS view, and a Processing run has no QGIS view to clip to, so nothing was exported rather than every feature. To export the whole layers, untick 'Export only the features in this view' in the QGIS2WebMap dialog and save the project.</source>
       <translation>此项目的网络地图设置为仅导出 QGIS 视图中的要素，而处理工具运行时没有可用于裁剪的 QGIS 视图，因此没有导出任何内容，而不是导出全部要素。如需导出完整图层，请在 QGIS2WebMap 对话框中取消勾选“仅导出此视图中的要素”并保存项目。</translation>
     </message>
@@ -1010,18 +1010,18 @@ Anything that cannot be translated exactly is reported in the log. If an item is
       <translation>文件夹</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="90" />
+      <location filename="../processing/export_project.py" line="92" />
       <source>Export to OnlyMap web map</source>
       <translation>导出为 OnlyMap 网络地图</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="93" />
+      <location filename="../processing/export_project.py" line="95" />
       <location filename="../ui/output_switcher.py" line="46" />
       <source>Web map</source>
       <translation>网络地图</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="99" />
+      <location filename="../processing/export_project.py" line="101" />
       <source>Exports the current QGIS project to a portable OnlyMap web map.
 
 The default output is a single HTML file another person can double-click and use without QGIS. Exported maps send one anonymous usage report to NIKA when they load, and nothing else — see docs/privacy.md.
@@ -1042,22 +1042,22 @@ The choices made in that dialog and saved with the project - which layers to inc
 &lt;b&gt;在新电脑上首次运行：&lt;/b&gt;打开“网络 → QGIS2WebMap by NIKA”并从那里导出一次。它会显示 OnlyMap 运行时许可证并安装运行时（{size}，每台电脑一次）。此算法无法自行完成这一步——批处理运行中无法显示许可证——因此在此之前它会立即停止并说明原因。之后的每次运行都可离线进行。</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="131" />
+      <location filename="../processing/export_project.py" line="133" />
       <source>Output mode</source>
       <translation>输出类型</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="139" />
+      <location filename="../processing/export_project.py" line="141" />
       <source>Map title (blank uses the saved map name, then the project title)</source>
       <translation>地图标题（留空则使用已保存的地图名称，其次使用项目标题）</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="150" />
+      <location filename="../processing/export_project.py" line="152" />
       <source>OnlyMap licence key (blank uses ONLYMAP_LICENSE_KEY, then any key already saved on this computer; only needed for a map you publish to a web server)</source>
       <translation>OnlyMap 许可证密钥（留空则使用 ONLYMAP_LICENSE_KEY，再使用此电脑上已保存的密钥；仅发布到网络服务器的地图需要）</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="159" />
+      <location filename="../processing/export_project.py" line="161" />
       <location filename="../ui/cartograph/item_controls.py" line="973" />
       <location filename="../ui/cartograph/layout_items.py" line="86" />
       <location filename="../ui/main_dialog.py" line="2647" />
@@ -1065,19 +1065,19 @@ The choices made in that dialog and saved with the project - which layers to inc
       <translation>图例</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="160" />
+      <location filename="../processing/export_project.py" line="162" />
       <location filename="../ui/main_dialog.py" line="2648" />
       <source>Layer switcher</source>
       <translation>图层切换器</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="161" />
+      <location filename="../processing/export_project.py" line="163" />
       <location filename="../ui/main_dialog.py" line="2649" />
       <source>Zoom controls</source>
       <translation>缩放控件</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="162" />
+      <location filename="../processing/export_project.py" line="164" />
       <location filename="../ui/cartograph/item_controls.py" line="974" />
       <location filename="../ui/cartograph/layout_items.py" line="87" />
       <location filename="../ui/main_dialog.py" line="2650" />
@@ -1085,53 +1085,59 @@ The choices made in that dialog and saved with the project - which layers to inc
       <translation>比例尺</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="163" />
+      <location filename="../processing/export_project.py" line="165" />
       <location filename="../ui/main_dialog.py" line="2651" />
       <source>Measure tool</source>
       <translation>测量工具</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="181" />
+      <location filename="../processing/export_project.py" line="166" />
+      <location filename="../ui/main_dialog.py" line="2652" />
+      <source>Label search</source>
+      <translation>标注搜索</translation>
+    </message>
+    <message>
+      <location filename="../processing/export_project.py" line="184" />
       <source>Exported map</source>
       <translation>导出的地图</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="344" />
+      <location filename="../processing/export_project.py" line="347" />
       <source>There is nothing to export. Add at least one vector or raster layer with data to the project.</source>
       <translation>没有可导出的内容。请向项目添加至少一个含数据的矢量或栅格图层。</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="370" />
+      <location filename="../processing/export_project.py" line="373" />
       <source>Exporting anyway, as requested: {n} blocked item will be missing from the map.</source>
       <translation>已按要求仍然导出：地图中将缺少 {n} 个被阻止的项。</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="370" />
+      <location filename="../processing/export_project.py" line="373" />
       <source>Exporting anyway, as requested: {n} blocked items will be missing from the map.</source>
       <translation>已按要求仍然导出：地图中将缺少 {n} 个被阻止的项。</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="182" />
+      <location filename="../processing/export_project.py" line="185" />
       <source>HTML files (*.html);;ZIP files (*.zip)</source>
       <translation>HTML 文件 (*.html);;ZIP 文件 (*.zip)</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="335" />
+      <location filename="../processing/export_project.py" line="338" />
       <source>'{path}' is an existing file, and folder mode needs a directory. Choose a path that is a folder or does not exist yet.</source>
       <translation>“{path}”是已存在的文件，而“文件夹”类型需要一个目录。请选择一个文件夹路径，或尚不存在的路径。</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="380" />
+      <location filename="../processing/export_project.py" line="383" />
       <source>Missing from the map - {subject}: {detail}</source>
       <translation>地图中缺少 - {subject}：{detail}</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="408" />
+      <location filename="../processing/export_project.py" line="411" />
       <source>The export was blocked so it could not write a broken map:</source>
       <translation>导出已被阻止，以免写出损坏的地图：</translation>
     </message>
     <message>
-      <location filename="../processing/export_project.py" line="357" />
+      <location filename="../processing/export_project.py" line="360" />
       <source>Some of the project could not be read, so the map would be missing it:</source>
       <translation>项目的部分内容无法读取，因此地图中会缺少它们：</translation>
     </message>
@@ -1292,7 +1298,7 @@ Maps you have already published stay online. You will need to sign in again thro
     </message>
     <message>
       <location filename="../ui/cartograph/accessibility_dialog.py" line="279" />
-      <location filename="../ui/main_dialog.py" line="3841" />
+      <location filename="../ui/main_dialog.py" line="3843" />
       <source>Close</source>
       <translation>关闭</translation>
     </message>
@@ -1708,14 +1714,14 @@ Maps you have already published stay online. You will need to sign in again thro
     </message>
     <message>
       <location filename="../ui/cartograph/controller.py" line="187" />
-      <location filename="../ui/main_dialog.py" line="2740" />
-      <location filename="../ui/main_dialog.py" line="2749" />
+      <location filename="../ui/main_dialog.py" line="2741" />
+      <location filename="../ui/main_dialog.py" line="2750" />
       <source>Default</source>
       <translation>默认</translation>
     </message>
     <message>
       <location filename="../ui/cartograph/controller.py" line="188" />
-      <location filename="../ui/main_dialog.py" line="3696" />
+      <location filename="../ui/main_dialog.py" line="3698" />
       <source>Dark</source>
       <translation>深色</translation>
     </message>
@@ -1747,7 +1753,7 @@ Maps you have already published stay online. You will need to sign in again thro
     <message>
       <location filename="../ui/cartograph/controller.py" line="1674" />
       <location filename="../ui/main_dialog.py" line="762" />
-      <location filename="../ui/main_dialog.py" line="3372" />
+      <location filename="../ui/main_dialog.py" line="3374" />
       <source>QGIS2WebMap by NIKA</source>
       <translation>QGIS2WebMap by NIKA</translation>
     </message>
@@ -1816,7 +1822,7 @@ Maps you have already published stay online. You will need to sign in again thro
     </message>
     <message>
       <location filename="../ui/cartograph/controller.py" line="1063" />
-      <location filename="../ui/main_dialog.py" line="3703" />
+      <location filename="../ui/main_dialog.py" line="3705" />
       <source>Theme</source>
       <translation>主题</translation>
     </message>
@@ -1828,7 +1834,7 @@ Maps you have already published stay online. You will need to sign in again thro
     <message>
       <location filename="../ui/cartograph/controller.py" line="1073" />
       <location filename="../ui/main_dialog.py" line="842" />
-      <location filename="../ui/main_dialog.py" line="3332" />
+      <location filename="../ui/main_dialog.py" line="3334" />
       <source>Layers</source>
       <translation>图层</translation>
     </message>
@@ -1898,7 +1904,7 @@ Maps you have already published stay online. You will need to sign in again thro
       <location filename="../ui/cartograph/controller.py" line="3571" />
       <location filename="../ui/cartograph/go_to_location_dialog.py" line="730" />
       <location filename="../ui/cartograph/go_to_location_dialog.py" line="730" />
-      <location filename="../ui/main_dialog.py" line="3873" />
+      <location filename="../ui/main_dialog.py" line="3875" />
       <location filename="../ui/runtime_setup.py" line="335" />
       <source>Cancel</source>
       <translation>取消</translation>
@@ -1936,7 +1942,7 @@ Maps you have already published stay online. You will need to sign in again thro
     </message>
     <message>
       <location filename="../ui/cartograph/controller.py" line="3058" />
-      <location filename="../ui/main_dialog.py" line="3479" />
+      <location filename="../ui/main_dialog.py" line="3481" />
       <source>Share</source>
       <translation>分享</translation>
     </message>
@@ -1949,7 +1955,7 @@ Maps you have already published stay online. You will need to sign in again thro
       <location filename="../ui/cartograph/controller.py" line="3307" />
       <location filename="../ui/cartograph/series_export_dialog.py" line="114" />
       <location filename="../ui/main_dialog.py" line="1136" />
-      <location filename="../ui/main_dialog.py" line="3492" />
+      <location filename="../ui/main_dialog.py" line="3494" />
       <source>Export</source>
       <translation>导出</translation>
     </message>
@@ -2293,7 +2299,7 @@ Maps you have already published stay online. You will need to sign in again thro
     <message>
       <location filename="../ui/cartograph/controller.py" line="3410" />
       <location filename="../ui/cartograph/controller.py" line="3741" />
-      <location filename="../ui/main_dialog.py" line="4796" />
+      <location filename="../ui/main_dialog.py" line="4798" />
       <source>Copied {path}</source>
       <translation>已复制：{path}</translation>
     </message>
@@ -2347,7 +2353,7 @@ Maps you have already published stay online. You will need to sign in again thro
     </message>
     <message>
       <location filename="../ui/cartograph/controller.py" line="3432" />
-      <location filename="../ui/main_dialog.py" line="4818" />
+      <location filename="../ui/main_dialog.py" line="4820" />
       <source>Showing {name} in the file manager</source>
       <translation>正在文件管理器中显示 {name}</translation>
     </message>
@@ -2387,7 +2393,7 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     </message>
     <message>
       <location filename="../ui/cartograph/controller.py" line="3435" />
-      <location filename="../ui/main_dialog.py" line="4822" />
+      <location filename="../ui/main_dialog.py" line="4824" />
       <source>Opened {path}</source>
       <translation>已打开：{path}</translation>
     </message>
@@ -3240,13 +3246,13 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     </message>
     <message>
       <location filename="../ui/cartograph/layer_membership.py" line="397" />
-      <location filename="../ui/main_dialog.py" line="4340" />
+      <location filename="../ui/main_dialog.py" line="4342" />
       <source>{included} of {n} layer included</source>
       <translation>已包含 {included}/{n} 个图层</translation>
     </message>
     <message>
       <location filename="../ui/cartograph/layer_membership.py" line="397" />
-      <location filename="../ui/main_dialog.py" line="4340" />
+      <location filename="../ui/main_dialog.py" line="4342" />
       <source>{included} of {n} layers included</source>
       <translation>已包含 {included}/{n} 个图层</translation>
     </message>
@@ -3785,7 +3791,7 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     </message>
     <message>
       <location filename="../ui/cartograph/live_count_controls.py" line="128" />
-      <location filename="../ui/main_dialog.py" line="2680" />
+      <location filename="../ui/main_dialog.py" line="2681" />
       <source>Caption</source>
       <translation>页眉</translation>
     </message>
@@ -3956,7 +3962,7 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     </message>
     <message>
       <location filename="../ui/cartograph/print_settings_dialog.py" line="218" />
-      <location filename="../ui/main_dialog.py" line="2761" />
+      <location filename="../ui/main_dialog.py" line="2762" />
       <source>Size</source>
       <translation>大小</translation>
     </message>
@@ -4259,8 +4265,8 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     <message>
       <location filename="../ui/cartograph/template_picker.py" line="460" />
       <location filename="../ui/cartograph/template_picker.py" line="467" />
-      <location filename="../ui/main_dialog.py" line="3456" />
-      <location filename="../ui/main_dialog.py" line="3536" />
+      <location filename="../ui/main_dialog.py" line="3458" />
+      <location filename="../ui/main_dialog.py" line="3538" />
       <source>Preview</source>
       <translation>预览</translation>
     </message>
@@ -4782,7 +4788,7 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     </message>
     <message>
       <location filename="../ui/fidelity_panel.py" line="463" />
-      <location filename="../ui/main_dialog.py" line="3738" />
+      <location filename="../ui/main_dialog.py" line="3740" />
       <source>About</source>
       <translation>关于</translation>
     </message>
@@ -4808,7 +4814,7 @@ The full error is in the QGIS message log. Nothing about the cartograph is known
     </message>
     <message>
       <location filename="../ui/fidelity_panel.py" line="561" />
-      <location filename="../ui/main_dialog.py" line="5230" />
+      <location filename="../ui/main_dialog.py" line="5232" />
       <source>Try again</source>
       <translation>重试</translation>
     </message>
@@ -5254,7 +5260,7 @@ They are also online at &lt;{url}&gt;.
     </message>
     <message>
       <location filename="../ui/language_picker.py" line="106" />
-      <location filename="../ui/main_dialog.py" line="3694" />
+      <location filename="../ui/main_dialog.py" line="3696" />
       <source>Follow QGIS</source>
       <translation>跟随 QGIS</translation>
     </message>
@@ -5376,13 +5382,13 @@ They are also online at &lt;{url}&gt;.
     </message>
     <message>
       <location filename="../ui/main_dialog.py" line="844" />
-      <location filename="../ui/main_dialog.py" line="3690" />
+      <location filename="../ui/main_dialog.py" line="3692" />
       <source>Appearance</source>
       <translation>外观</translation>
     </message>
     <message>
       <location filename="../ui/main_dialog.py" line="847" />
-      <location filename="../ui/main_dialog.py" line="3334" />
+      <location filename="../ui/main_dialog.py" line="3336" />
       <source>Fidelity</source>
       <translation>保真度</translation>
     </message>
@@ -5584,187 +5590,187 @@ They are also online at &lt;{url}&gt;.
       <translation>地图控件</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2683" />
+      <location filename="../ui/main_dialog.py" line="2684" />
       <source>Map title</source>
       <translation>地图标题</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2698" />
+      <location filename="../ui/main_dialog.py" line="2699" />
       <source>Project description</source>
       <translation>项目描述</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2719" />
+      <location filename="../ui/main_dialog.py" line="2720" />
       <source>Position</source>
       <translation>位置</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2735" />
+      <location filename="../ui/main_dialog.py" line="2736" />
       <source>Control colours</source>
       <translation>控件颜色</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2745" />
+      <location filename="../ui/main_dialog.py" line="2746" />
       <source>Background</source>
       <translation>背景</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2754" />
+      <location filename="../ui/main_dialog.py" line="2755" />
       <source>Text and icons</source>
       <translation>文字和图标</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2787" />
+      <location filename="../ui/main_dialog.py" line="2788" />
       <source>Behaviour</source>
       <translation>行为</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2790" />
+      <location filename="../ui/main_dialog.py" line="2791" />
       <source>Open popups on hover instead of click</source>
       <translation>悬停时打开弹窗，而不是点击</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2793" />
+      <location filename="../ui/main_dialog.py" line="2794" />
       <source>Hover replaces click rather than adding to it: bound together, a click on an already-open popup appears to do nothing.</source>
       <translation>悬停会取代点击，而不是与之并存：两者同时启用时，点击已打开的弹窗看起来没有任何反应。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2815" />
+      <location filename="../ui/main_dialog.py" line="2816" />
       <source>Default (white, see-through)</source>
       <translation>默认（白色，半透明）</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2817" />
+      <location filename="../ui/main_dialog.py" line="2818" />
       <source>Shown when the cursor is over a feature. Keep some transparency: a solid colour hides whatever the feature is drawn on top of.</source>
       <translation>光标悬停在要素上时显示。请保留一些透明度：纯色会遮住要素下方的内容。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2873" />
+      <location filename="../ui/main_dialog.py" line="2874" />
       <source>Back to Auto</source>
       <translation>恢复为自动</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3141" />
+      <location filename="../ui/main_dialog.py" line="3143" />
       <source>Checking the project...</source>
       <translation>正在检查项目...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3172" />
+      <location filename="../ui/main_dialog.py" line="3174" />
       <source>That layer is no longer in the project.</source>
       <translation>该图层已不在项目中。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3224" />
-      <location filename="../ui/main_dialog.py" line="3280" />
+      <location filename="../ui/main_dialog.py" line="3226" />
+      <location filename="../ui/main_dialog.py" line="3282" />
       <source>Settings</source>
       <translation>设置</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3225" />
-      <location filename="../ui/main_dialog.py" line="3280" />
+      <location filename="../ui/main_dialog.py" line="3227" />
+      <location filename="../ui/main_dialog.py" line="3282" />
       <source>Help</source>
       <translation>帮助</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3260" />
-      <location filename="../ui/main_dialog.py" line="3261" />
       <location filename="../ui/main_dialog.py" line="3262" />
+      <location filename="../ui/main_dialog.py" line="3263" />
+      <location filename="../ui/main_dialog.py" line="3264" />
       <source>Back</source>
       <translation>返回</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3495" />
+      <location filename="../ui/main_dialog.py" line="3497" />
       <source>Write the map in the type and place chosen on the Map tab</source>
       <translation>按“地图”标签页中选择的类型和位置写入地图</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3582" />
+      <location filename="../ui/main_dialog.py" line="3584" />
       <source>Copy file path</source>
       <translation>复制文件路径</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3583" />
+      <location filename="../ui/main_dialog.py" line="3585" />
       <source>Copies the map file's path to the clipboard</source>
       <translation>将地图文件路径复制到剪贴板</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3589" />
+      <location filename="../ui/main_dialog.py" line="3591" />
       <source>Shows the map file in your file manager</source>
       <translation>在文件管理器中显示地图文件</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3596" />
+      <location filename="../ui/main_dialog.py" line="3598" />
       <source>NIKA hosting</source>
       <translation>NIKA 托管</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3599" />
+      <location filename="../ui/main_dialog.py" line="3601" />
       <source>Join NIKA hosting waitlist ↗</source>
       <translation>加入 NIKA 托管候补名单 ↗</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3600" />
+      <location filename="../ui/main_dialog.py" line="3602" />
       <source>Hosting is not live yet. This opens a short form in your browser so we can see how many people want it - it does not publish the map.</source>
       <translation>托管尚未上线。这会在浏览器中打开一个简短表单，以便我们了解有多少人需要它，但不会发布地图。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3609" />
+      <location filename="../ui/main_dialog.py" line="3611" />
       <source>Ask on Discord ↗</source>
       <translation>在 Discord 上提问 ↗</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3611" />
+      <location filename="../ui/main_dialog.py" line="3613" />
       <source>Open the QGIS2WebMap channel on the NIKA Discord in your browser. Ask a question, suggest something, or report a bug - no GitHub account needed.</source>
       <translation>在浏览器中打开 NIKA Discord 上的 QGIS2WebMap 频道。提问、提建议或报告错误——无需 GitHub 账户。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3654" />
+      <location filename="../ui/main_dialog.py" line="3656" />
       <source>NIKA account</source>
       <translation>NIKA 账户</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3659" />
+      <location filename="../ui/main_dialog.py" line="3661" />
       <source>Account</source>
       <translation>账户</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3672" />
+      <location filename="../ui/main_dialog.py" line="3674" />
       <source>Language</source>
       <translation>语言</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3676" />
+      <location filename="../ui/main_dialog.py" line="3678" />
       <source>Show this dialog in</source>
       <translation>对话框显示语言</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3706" />
+      <location filename="../ui/main_dialog.py" line="3708" />
       <source>Saving</source>
       <translation>保存</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3715" />
+      <location filename="../ui/main_dialog.py" line="3717" />
       <source>Change...</source>
       <translation>更改...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3719" />
+      <location filename="../ui/main_dialog.py" line="3721" />
       <source>Use Documents</source>
       <translation>使用“文档”</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3723" />
-      <location filename="../ui/main_dialog.py" line="3760" />
+      <location filename="../ui/main_dialog.py" line="3725" />
+      <location filename="../ui/main_dialog.py" line="3762" />
       <source>Save new maps in</source>
       <translation>新地图保存到</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3741" />
+      <location filename="../ui/main_dialog.py" line="3743" />
       <source>Plugin version</source>
       <translation>插件版本</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3744" />
+      <location filename="../ui/main_dialog.py" line="3746" />
       <location filename="../ui/runtime_setup.py" line="340" />
       <location filename="../ui/runtime_setup.py" line="271" />
       <location filename="../ui/runtime_setup.py" line="374" />
@@ -5772,99 +5778,99 @@ They are also online at &lt;{url}&gt;.
       <translation>OnlyMap 运行时</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3803" />
+      <location filename="../ui/main_dialog.py" line="3805" />
       <source>Open the full documentation</source>
       <translation>打开完整文档</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3807" />
+      <location filename="../ui/main_dialog.py" line="3809" />
       <source>Join the community</source>
       <translation>加入社区</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3809" />
+      <location filename="../ui/main_dialog.py" line="3811" />
       <source>Open the NIKA Discord in your browser. Problems, suggestions and bug reports all go to the QGIS2WebMap channel - no GitHub account needed.</source>
       <translation>在浏览器中打开 NIKA 的 Discord。问题、建议和错误报告都发到 QGIS2WebMap 频道——无需 GitHub 账户。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4012" />
+      <location filename="../ui/main_dialog.py" line="4014" />
       <source>Stopping...</source>
       <translation>正在停止...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4070" />
+      <location filename="../ui/main_dialog.py" line="4072" />
       <source>Something went wrong</source>
       <translation>出现错误</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4181" />
-      <location filename="../ui/main_dialog.py" line="4172" />
+      <location filename="../ui/main_dialog.py" line="4183" />
+      <location filename="../ui/main_dialog.py" line="4174" />
       <source>Live preview stopped.</source>
       <translation>实时预览已停止。</translation>
     </message>
     <message>
+      <location filename="../ui/main_dialog.py" line="4268" />
       <location filename="../ui/main_dialog.py" line="4266" />
-      <location filename="../ui/main_dialog.py" line="4264" />
-      <location filename="../ui/main_dialog.py" line="4239" />
+      <location filename="../ui/main_dialog.py" line="4241" />
       <source>Updating the preview...</source>
       <translation>正在更新预览...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4619" />
+      <location filename="../ui/main_dialog.py" line="4621" />
       <source>The OnlyMap runtime is needed to build a map. Nothing was written.</source>
       <translation>构建地图需要 OnlyMap 运行时。未写入任何内容。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4635" />
-      <location filename="../ui/main_dialog.py" line="4546" />
-      <location filename="../ui/main_dialog.py" line="4856" />
+      <location filename="../ui/main_dialog.py" line="4637" />
+      <location filename="../ui/main_dialog.py" line="4548" />
+      <location filename="../ui/main_dialog.py" line="4858" />
       <source>Reading the project...</source>
       <translation>正在读取项目...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4713" />
-      <location filename="../ui/main_dialog.py" line="4656" />
+      <location filename="../ui/main_dialog.py" line="4715" />
+      <location filename="../ui/main_dialog.py" line="4658" />
       <source>Building the preview...</source>
       <translation>正在构建预览...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4732" />
+      <location filename="../ui/main_dialog.py" line="4734" />
       <source>Live preview could not start on this machine, so the preview opened as a file. Reload the tab after making changes.</source>
       <translation>实时预览无法在本机启动，因此预览以文件形式打开。修改后请刷新标签页。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4842" />
+      <location filename="../ui/main_dialog.py" line="4844" />
       <source>Hosting is not live yet - the waitlist form opened in your browser.</source>
       <translation>托管服务尚未上线——候补名单表单已在浏览器中打开。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4991" />
-      <location filename="../ui/main_dialog.py" line="4911" />
+      <location filename="../ui/main_dialog.py" line="4993" />
+      <location filename="../ui/main_dialog.py" line="4913" />
       <source>Writing the map...</source>
       <translation>正在写入地图...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5002" />
+      <location filename="../ui/main_dialog.py" line="5004" />
       <source>This will be a large single file</source>
       <translation>这将是一个很大的单一文件</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5005" />
+      <location filename="../ui/main_dialog.py" line="5007" />
       <source>The map file inlines all the data into the one HTML file, which is why it is this big. Exporting as Share ZIP on the Map tab packages the same map to send more easily.</source>
       <translation>地图文件把所有数据都内嵌在一个 HTML 文件中，所以才这么大。在“地图”标签页中导出为“分享用 ZIP”会打包同一张地图，更便于发送。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5012" />
+      <location filename="../ui/main_dialog.py" line="5014" />
       <source>Write it anyway</source>
       <translation>仍然写入</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5057" />
+      <location filename="../ui/main_dialog.py" line="5059" />
       <source>Choose where to save first</source>
       <translation>请先选择保存位置</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5058" />
+      <location filename="../ui/main_dialog.py" line="5060" />
       <source>This map has nowhere to be saved yet.
 
 Fill in Save to on the Map tab, then try again.</source>
@@ -5873,28 +5879,28 @@ Fill in Save to on the Map tab, then try again.</source>
 请在“地图”标签页填写“保存到”，然后重试。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5082" />
-      <location filename="../ui/main_dialog.py" line="4941" />
+      <location filename="../ui/main_dialog.py" line="5084" />
+      <location filename="../ui/main_dialog.py" line="4943" />
       <source>Cannot export</source>
       <translation>无法导出</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5189" />
+      <location filename="../ui/main_dialog.py" line="5191" />
       <source>Saving the cartograph before closing...</source>
       <translation>关闭前正在保存图版...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5204" />
+      <location filename="../ui/main_dialog.py" line="5206" />
       <source>Saving is taking longer than expected, and is not finished yet.</source>
       <translation>保存耗时超出预期，尚未完成。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5220" />
+      <location filename="../ui/main_dialog.py" line="5222" />
       <source>The cartograph could not be saved</source>
       <translation>无法保存图版</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5223" />
+      <location filename="../ui/main_dialog.py" line="5225" />
       <source>Your latest changes are not in the cartograph file yet. Try again, keep the window open to fix the problem, or close without saving them.</source>
       <translation>您最近的更改尚未写入图版文件。请重试，保持窗口打开以排查问题，或不保存直接关闭。</translation>
     </message>
@@ -6070,149 +6076,149 @@ Fill in Save to on the Map tab, then try again.</source>
       <translation>默认全部开启——导出的地图应当无需任何配置即可使用。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2690" />
+      <location filename="../ui/main_dialog.py" line="2691" />
       <source>Draws the map name over the map. The legend drops its own heading while this is on, so the title is not shown twice.</source>
       <translation>在地图上绘制地图名称。开启时图例会省略自己的标题，避免标题重复显示。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2705" />
+      <location filename="../ui/main_dialog.py" line="2706" />
       <source>The abstract from Project Properties &gt; Metadata. Nothing appears if the project has none.</source>
       <translation>来自“项目属性 &gt; 元数据”中的摘要。如果项目没有摘要，则不显示任何内容。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2723" />
+      <location filename="../ui/main_dialog.py" line="2724" />
       <source>All four corners already hold map controls - switcher top left, legend top right, zoom and scale bottom left, credit bottom right. The centres are the only clear space.</source>
       <translation>四个角都已放置地图控件——左上为切换器，右上为图例，左下为缩放和比例尺，右下为版权信息。只有中间位置是空的。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2765" />
+      <location filename="../ui/main_dialog.py" line="2766" />
       <source>Scales the legend, layer switcher, zoom controls, scale bar, measure tool and title together. The credit stays fixed so attribution cannot be shrunk out of legibility.</source>
       <translation>同时缩放图例、图层切换器、缩放控件、比例尺、测量工具和标题。版权信息保持固定，以免署名缩小到无法辨认。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2776" />
+      <location filename="../ui/main_dialog.py" line="2777" />
       <source>Applies to the legend, layer switcher, zoom controls, scale bar and measure tool. Leave both unset to keep the map's own styling.</source>
       <translation>应用于图例、图层切换器、缩放控件、比例尺和测量工具。两项都不设置则保留地图本身的样式。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2802" />
+      <location filename="../ui/main_dialog.py" line="2803" />
       <source>Hover replaces click rather than adding to it.</source>
       <translation>悬停会取代点击，而不是与之并存。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2812" />
+      <location filename="../ui/main_dialog.py" line="2813" />
       <source>Highlight under the cursor</source>
       <translation>光标下的高亮</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2915" />
+      <location filename="../ui/main_dialog.py" line="2916" />
       <source>The units the measure tool reads distances and areas in, and the scale bar its length.</source>
       <translation>测量工具读取距离和面积所用的单位，以及比例尺显示长度所用的单位。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3474" />
-      <location filename="../ui/main_dialog.py" line="3521" />
+      <location filename="../ui/main_dialog.py" line="3476" />
+      <location filename="../ui/main_dialog.py" line="3523" />
       <source>Live: on</source>
       <translation>实时：开</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3474" />
-      <location filename="../ui/main_dialog.py" line="3521" />
+      <location filename="../ui/main_dialog.py" line="3476" />
+      <location filename="../ui/main_dialog.py" line="3523" />
       <source>Live: off</source>
       <translation>实时：关</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3523" />
+      <location filename="../ui/main_dialog.py" line="3525" />
       <source>Live preview is on: Preview keeps the browser tab updating as you change settings. Click to turn it off.</source>
       <translation>实时预览已开启：预览会随你更改设置而持续更新浏览器标签页。点击即可关闭。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3528" />
+      <location filename="../ui/main_dialog.py" line="3530" />
       <source>Live preview is off: Preview opens the map as it is now. Click to keep the tab updating as you change settings.</source>
       <translation>实时预览已关闭：预览会打开地图的当前状态。点击后，标签页会随你更改设置而持续更新。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3536" />
+      <location filename="../ui/main_dialog.py" line="3538" />
       <source>Stop live</source>
       <translation>停止实时</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3538" />
+      <location filename="../ui/main_dialog.py" line="3540" />
       <source>Live preview is running. Press to stop it.</source>
       <translation>实时预览正在运行。按下即可停止。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3540" />
+      <location filename="../ui/main_dialog.py" line="3542" />
       <source>Open the map in your browser.</source>
       <translation>在浏览器中打开地图。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3663" />
+      <location filename="../ui/main_dialog.py" line="3665" />
       <source>Publishing maps to NIKA needs an account. Exporting a file never does.</source>
       <translation>向 NIKA 发布地图需要账户。导出文件从不需要。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3680" />
+      <location filename="../ui/main_dialog.py" line="3682" />
       <source>English is built in. Other languages are a small download the first time you pick one. Follow QGIS uses the language QGIS is set to, when it is one of these.</source>
       <translation>英语为内置语言。其他语言在你首次选择时需要少量下载。“跟随 QGIS”会在 QGIS 设置的语言属于以下之一时使用该语言。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3695" />
+      <location filename="../ui/main_dialog.py" line="3697" />
       <source>Light</source>
       <translation>浅色</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3727" />
+      <location filename="../ui/main_dialog.py" line="3729" />
       <source>Web maps and cartographs each get their own folder inside it, Web maps and Cartographs. Maps already saved stay where they are.</source>
       <translation>网络地图和图版各自在其中有单独的文件夹：Web maps 和 Cartographs。已保存的地图保持原位。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3951" />
+      <location filename="../ui/main_dialog.py" line="3953" />
       <source>Still working on the last request.</source>
       <translation>仍在处理上一个请求。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4044" />
+      <location filename="../ui/main_dialog.py" line="4046" />
       <source>Stopped. Nothing was written.</source>
       <translation>已停止。未写入任何内容。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4191" />
+      <location filename="../ui/main_dialog.py" line="4193" />
       <source>Preview tab closed, so the preview server stopped. Press Preview to start it again.</source>
       <translation>预览标签页已关闭，预览服务器已停止。点击“预览”可重新启动。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4321" />
+      <location filename="../ui/main_dialog.py" line="4323" />
       <source>Add a vector or raster layer to the project to export.</source>
       <translation>请向项目添加矢量或栅格图层以进行导出。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4710" />
+      <location filename="../ui/main_dialog.py" line="4712" />
       <source>Live preview open. Changes here update the tab automatically.</source>
       <translation>实时预览已打开。在这里的更改会自动更新标签页。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5044" />
+      <location filename="../ui/main_dialog.py" line="5046" />
       <source>Folder not found</source>
       <translation>未找到文件夹</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5078" />
+      <location filename="../ui/main_dialog.py" line="5080" />
       <source>No layer in the selection could be read.</source>
       <translation>所选图层均无法读取。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5087" />
+      <location filename="../ui/main_dialog.py" line="5089" />
       <source>Fix these in QGIS, then export again. The Fidelity tab lists everything that was checked.</source>
       <translation>请在 QGIS 中修正这些问题后再次导出。“保真度”标签页列出了所有检查项。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5232" />
+      <location filename="../ui/main_dialog.py" line="5234" />
       <source>Cancel closing</source>
       <translation>取消关闭</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5235" />
+      <location filename="../ui/main_dialog.py" line="5237" />
       <source>Close without saving</source>
       <translation>不保存直接关闭</translation>
     </message>
@@ -6247,73 +6253,73 @@ Fill in Save to on the Map tab, then try again.</source>
       <translation>此画框为交互式：弹窗和标注在浏览器中实时绘制。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2841" />
+      <location filename="../ui/main_dialog.py" line="2842" />
       <source>Width in pixels, {low} to {high}. Auto is as wide as its contents. On a narrower map it is as wide as the map.</source>
       <translation>宽度（像素），{low} 到 {high}。“自动”时面板与其内容同宽。地图更窄时，面板与地图同宽。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2847" />
+      <location filename="../ui/main_dialog.py" line="2848" />
       <source>Height in pixels, {low} to {high}; what does not fit scrolls inside it. Auto grows with its contents up to half the map. On a shorter map it is as tall as the map.</source>
       <translation>高度（像素），{low} 到 {high}；放不下的内容在面板内滚动。“自动”时面板随内容增高，最多到地图的一半。地图更矮时，面板与地图同高。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2853" />
+      <location filename="../ui/main_dialog.py" line="2854" />
       <source>{control} width</source>
       <translation>{control}宽度</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2854" />
+      <location filename="../ui/main_dialog.py" line="2855" />
       <source>{control} height</source>
       <translation>{control}高度</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2875" />
+      <location filename="../ui/main_dialog.py" line="2876" />
       <source>{control} size back to Auto</source>
       <translation>{control}大小恢复为自动</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4033" />
+      <location filename="../ui/main_dialog.py" line="4035" />
       <source>Export failed</source>
       <translation>导出失败</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4055" />
+      <location filename="../ui/main_dialog.py" line="4057" />
       <source>Live preview could not be updated ({message}) - see the QGIS log.</source>
       <translation>无法更新实时预览（{message}）——请查看 QGIS 日志。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4262" />
+      <location filename="../ui/main_dialog.py" line="4264" />
       <source>Live preview updated.</source>
       <translation>实时预览已更新。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4324" />
+      <location filename="../ui/main_dialog.py" line="4326" />
       <source>Tick at least one layer to include.</source>
       <translation>请至少勾选一个要包含的图层。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4329" />
+      <location filename="../ui/main_dialog.py" line="4331" />
       <source>{n} layer will be exported.</source>
       <translation>将导出 {n} 个图层。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4329" />
+      <location filename="../ui/main_dialog.py" line="4331" />
       <source>{n} layers will be exported.</source>
       <translation>将导出 {n} 个图层。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4673" />
-      <location filename="../ui/main_dialog.py" line="4701" />
+      <location filename="../ui/main_dialog.py" line="4675" />
+      <location filename="../ui/main_dialog.py" line="4703" />
       <source>Preview opened. Press Preview again after making changes - your position on the map is kept.</source>
       <translation>预览已打开。更改后再次按预览即可 - 你在地图上的位置会保留。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4917" />
+      <location filename="../ui/main_dialog.py" line="4919" />
       <source>Saving the map...</source>
       <translation>正在保存地图...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4972" />
+      <location filename="../ui/main_dialog.py" line="4974" />
       <source>Exported, with warnings</source>
       <translation>已导出，但有警告</translation>
     </message>
@@ -6343,37 +6349,37 @@ Fill in Save to on the Map tab, then try again.</source>
       <translation>名称：{field}</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="2921" />
+      <location filename="../ui/main_dialog.py" line="2922" />
       <source>Measure tool and scale bar units: {units}</source>
       <translation>测量工具和比例尺单位：{units}</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="3745" />
+      <location filename="../ui/main_dialog.py" line="3747" />
       <source>not pinned</source>
       <translation>未固定</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4423" />
+      <location filename="../ui/main_dialog.py" line="4425" />
       <source>Converting rasters ({percent}%)...</source>
       <translation>正在转换栅格 ({percent}%)...</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4472" />
+      <location filename="../ui/main_dialog.py" line="4474" />
       <source>Reading '{name}' ({done} of {total})</source>
       <translation>正在读取“{name}”（第 {done} 个，共 {total} 个）</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4979" />
+      <location filename="../ui/main_dialog.py" line="4981" />
       <source>The Fidelity tab lists the detail.</source>
       <translation>详情请见“保真度”标签页。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4989" />
+      <location filename="../ui/main_dialog.py" line="4991" />
       <source>Export complete</source>
       <translation>导出完成</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="5045" />
+      <location filename="../ui/main_dialog.py" line="5047" />
       <source>There is no folder at {path}.
 
 Pick somewhere that exists, or create it first.</source>
@@ -6397,18 +6403,18 @@ Pick somewhere that exists, or create it first.</source>
       <translation>{column} - 图片画框不使用</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4824" />
+      <location filename="../ui/main_dialog.py" line="4826" />
       <source>Could not show the file in a file manager: {reason}. Use Copy file path for {path}.</source>
       <translation>无法在文件管理器中显示该文件：{reason}。请使用“复制文件路径”获取 {path}。</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4942" />
-      <location filename="../ui/main_dialog.py" line="5083" />
+      <location filename="../ui/main_dialog.py" line="4944" />
+      <location filename="../ui/main_dialog.py" line="5085" />
       <source>This map cannot be exported yet:</source>
       <translation>此地图暂时无法导出：</translation>
     </message>
     <message>
-      <location filename="../ui/main_dialog.py" line="4975" />
+      <location filename="../ui/main_dialog.py" line="4977" />
       <source>The exported map has known limitations:</source>
       <translation>导出的地图存在已知限制：</translation>
     </message>

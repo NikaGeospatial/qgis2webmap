@@ -542,13 +542,15 @@ class RepeatedLabels:
     are held to that pairwise instead. `lines_capped` counts
     the lines `MAX_LABELS_PER_LINE` spread wider, and `spread` is how many
     times the repeat distance was widened to keep the layer within
-    `MAX_LABELS_PER_LAYER` (1 when it was not).
+    `MAX_LABELS_PER_LAYER` (1 when it was not). `owners` is, for each label
+    point, the index in the layer's features of the feature it labels.
     """
 
     neighbours: tuple[tuple[int, int], ...] = ()
     extras: frozenset[int] = frozenset()
     lines_capped: int = 0
     spread: float = 1.0
+    owners: tuple[int, ...] = ()
 
 
 def build_label_collection(
@@ -609,7 +611,9 @@ def build_label_collection_noting_repeats(
     # Each label's text with its fixed points, or the lines it repeats along
     # and its width there; placed once the whole layer's count is known.
     labels: list[tuple[str, list[tuple[float, float]], list[_Line], float]] = []
-    for feature in geojson.get("features", ()):
+    # The index of the feature each entry of `labels` came from.
+    sources: list[int] = []
+    for source, feature in enumerate(geojson.get("features", ())):
         properties = feature.get("properties") or {}
         raw = properties.get(field_name)
         if raw is None:
@@ -631,6 +635,7 @@ def build_label_collection_noting_repeats(
         else:
             width = estimated_label_width(text, font_px) * repeat.units_per_pixel
             labels.append((text, [], lines, width))
+        sources.append(source)
 
     # Widened by doubling until the layer fits its cap, or no line repeats.
     spread = 1.0
@@ -652,9 +657,11 @@ def build_label_collection_noting_repeats(
     features: list[dict[str, Any]] = []
     neighbours: list[tuple[int, int]] = []
     extras: set[int] = set()
+    owners: list[int] = []
     capped_lines = 0
-    for text, points, lines, width in labels:
+    for source, (text, points, lines, width) in zip(sources, labels):
         features.extend(_label_point(point, text) for point in points)
+        owners.extend(source for _ in points)
         if repeat is None:
             continue
         for line in lines:
@@ -662,6 +669,7 @@ def build_label_collection_noting_repeats(
             capped_lines += capped
             first = len(features)
             features.extend(_label_point(line.at(d), text) for d in distances)
+            owners.extend(source for _ in distances)
             neighbours.extend(
                 (index, index + 1) for index in range(first, len(features) - 1)
             )
@@ -673,7 +681,9 @@ def build_label_collection_noting_repeats(
 
     return (
         {"type": "FeatureCollection", "features": features},
-        RepeatedLabels(tuple(neighbours), frozenset(extras), capped_lines, spread),
+        RepeatedLabels(
+            tuple(neighbours), frozenset(extras), capped_lines, spread, tuple(owners)
+        ),
     )
 
 

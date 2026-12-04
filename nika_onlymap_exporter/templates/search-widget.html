@@ -1,0 +1,346 @@
+    <!--
+      The label search, as the map's reader uses it: type part of a label, pick
+      one of the labels that match, and the map centres on it at a zoom where
+      that label shows. Our own widget, through the runtime's public surface:
+      an `om-widget` with no type and a script of type om/widget, which
+      reads each label layer's rows through ctx.data and moves the camera with
+      the fly-to action.
+
+      Each label layer is listed in data-layers as { id, name, min, max }: its
+      own layer id, the name of the layer it labels, and the zooms the label
+      layer shows between (max null when it has no upper bound). A row the
+      search can find carries "extent" [west, south, east, north], the bounds
+      of the feature it labels; repeats of a line's label and further parts of
+      a multi-part feature carry none, so each feature is listed once
+      (manifest_builder.SEARCH_EXTENT_PROPERTY). A row's "minzoom" is the zoom
+      its label appears from (manifest_builder.MIN_ZOOM_PROPERTY).
+
+      The runtime scrolls a widget that outgrows its corner, which would clip
+      the list of matches dropped below the box; the style attribute lets the
+      list hang out over the map instead, and keeps the box its own height
+      however tall the legend above it is.
+
+      Matching ignores case and accents ("bajio" finds "Bajío"): a whole match
+      first, then labels that start with the text, then a word in them that
+      does, then any other; shorter labels first, then in reading order with
+      numbers by value. The arrow keys move through the list, Enter picks,
+      Escape closes the list and then clears the box. Picking a label frames
+      the feature it names, zooming in or out to fit it, but never further out
+      than its label shows nor closer than street level (CLOSEST).
+    -->
+    <om-widget position="@POSITION@" class="q2w-search" data-layers="@LAYERS@" style="overflow: visible; flex-shrink: 0">
+      <style>
+        :host { font-family: system-ui, sans-serif; font-size: 12px; }
+        .panel {
+          background: var(--om-widget-bg, #fff);
+          color: var(--om-widget-fg, #1f2937);
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+          width: 240px;
+          max-width: 100%;
+          position: relative;
+        }
+        .bar { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; }
+        .icon { width: 16px; height: 16px; flex: none; fill: var(--om-widget-muted, #6b7280); }
+        .query {
+          flex: 1;
+          min-width: 0;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          font-size: 13px;
+          padding: 9px 0;
+        }
+        .query::placeholder { color: var(--om-widget-muted, #6b7280); }
+        .clear {
+          flex: none;
+          border: 0;
+          background: transparent;
+          color: var(--om-widget-muted, #6b7280);
+          font: inherit;
+          font-size: 16px;
+          line-height: 1;
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          cursor: pointer;
+        }
+        .clear:hover { background: var(--om-widget-hover-bg, rgba(0, 0, 0, 0.06)); }
+        /* Over the map below the box, as Google Maps drops its list, rather
+           than in the corner's stack: there it would take its height from the
+           legend above, which the corner shares it with. */
+        .results {
+          position: absolute;
+          top: calc(100% + 4px);
+          left: 0;
+          right: 0;
+          z-index: 1;
+          list-style: none;
+          margin: 0;
+          padding: 4px 0;
+          background: var(--om-widget-bg, #fff);
+          color: var(--om-widget-fg, #1f2937);
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+          max-height: min(300px, 50vh);
+          overflow-y: auto;
+        }
+        .results li { display: flex; align-items: baseline; gap: 8px; padding: 6px 12px; cursor: pointer; }
+        .results li[aria-selected="true"] { background: rgba(127, 127, 127, 0.15); }
+        .results li.none { cursor: default; color: var(--om-widget-muted, #6b7280); }
+        .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .name b { font-weight: 700; }
+        .layer { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--om-widget-muted, #6b7280); font-size: 11px; }
+        [hidden] { display: none !important; }
+      </style>
+      <div class="panel">
+        <div class="bar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input class="query" type="text" placeholder="Search labels" aria-label="Search labels" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q2w-search-results" autocomplete="off" spellcheck="false">
+          <button class="clear" type="button" aria-label="Clear search" hidden>&#xd7;</button>
+        </div>
+        <ul class="results" id="q2w-search-results" role="listbox" aria-label="Matching labels" hidden></ul>
+      </div>
+      <script type="om/widget">
+        const LAYERS = JSON.parse(this.getAttribute("data-layers") || "[]");
+        // Street level: a point, or a feature smaller than a block, is framed
+        // here rather than at the closest zoom the map allows.
+        const CLOSEST = 16;
+        // How much of the map a framed feature may fill.
+        const MARGIN = 0.8;
+        // Past this many matches the list stops; typing more narrows it.
+        const MAX_RESULTS = 50;
+        // deck.gl's world is 512 pixels wide at zoom 0.
+        const WORLD_PX = 512;
+        // A label shows from its own zoom; this much past it, so rounding in
+        // the camera's flight cannot land a hair short of it.
+        const PAST_MINZOOM = 0.05;
+        this.watch = LAYERS.map((layer) => "data:" + layer.id);
+
+        const widget = this;
+        const input = this.$(".query");
+        const clear = this.$(".clear");
+        const list = this.$(".results");
+        const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+        let context = null;
+        let index = null;
+        let building = null;
+        let shown = [];
+        let active = -1;
+
+        // The text folded for matching, and for each folded character the
+        // offset in the label it came from, to bold the match in the label
+        // as written.
+        function fold(text) {
+          let folded = "";
+          const origins = [];
+          let offset = 0;
+          for (const char of text) {
+            let plain = char.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+            if (/\s/.test(plain)) plain = folded.endsWith(" ") ? "" : " ";
+            for (let i = 0; i < plain.length; i += 1) origins.push(offset);
+            folded += plain;
+            offset += char.length;
+          }
+          origins.push(offset);
+          return { folded, origins };
+        }
+
+        async function buildIndex() {
+          const entries = [];
+          for (const layer of LAYERS) {
+            let rows = [];
+            try {
+              rows = (await context.data(layer.id, { filtered: false })) || [];
+            } catch (error) {
+              rows = [];
+            }
+            for (const row of rows) {
+              const properties = (row && row.properties) || {};
+              const extent = properties.extent;
+              const point = row && row.geometry && row.geometry.coordinates;
+              if (!Array.isArray(extent) || !Array.isArray(point)) continue;
+              const text = String(properties.label ?? "").replace(/\s+/g, " ").trim();
+              if (!text) continue;
+              const minzoom = typeof properties.minzoom === "number" ? properties.minzoom : layer.min;
+              entries.push({ text, ...fold(text), layer, point, extent, minzoom });
+            }
+          }
+          return entries;
+        }
+
+        function rank(entry, query) {
+          const at = entry.folded.indexOf(query);
+          if (at < 0) return null;
+          if (entry.folded.length === query.length) return { at, rank: 0 };
+          if (at === 0) return { at, rank: 1 };
+          const word = entry.folded.indexOf(" " + query);
+          if (word >= 0) return { at: word + 1, rank: 2 };
+          return { at, rank: 3 };
+        }
+
+        function matches(text) {
+          const query = fold(text).folded.trim();
+          if (!query) return [];
+          const found = [];
+          for (const entry of index) {
+            const hit = rank(entry, query);
+            if (hit) found.push({ entry, at: hit.at, rank: hit.rank, length: query.length });
+          }
+          found.sort(
+            (a, b) =>
+              a.rank - b.rank ||
+              a.entry.text.length - b.entry.text.length ||
+              collator.compare(a.entry.text, b.entry.text) ||
+              collator.compare(a.entry.layer.name, b.entry.layer.name)
+          );
+          return found;
+        }
+
+        function option(match, position) {
+          const { entry, at, length } = match;
+          const item = document.createElement("li");
+          item.id = "q2w-search-option-" + position;
+          item.setAttribute("role", "option");
+          item.setAttribute("aria-selected", "false");
+          const name = document.createElement("span");
+          name.className = "name";
+          const start = entry.origins[at];
+          const end = entry.origins[at + length];
+          const bold = document.createElement("b");
+          bold.textContent = entry.text.slice(start, end);
+          name.append(entry.text.slice(0, start), bold, entry.text.slice(end));
+          item.append(name);
+          if (LAYERS.length > 1) {
+            const layer = document.createElement("span");
+            layer.className = "layer";
+            layer.textContent = entry.layer.name;
+            item.append(layer);
+          }
+          // Pressed, not clicked: a click lands after the box loses focus,
+          // which has closed the list by then.
+          item.onpointerdown = (event) => {
+            event.preventDefault();
+            pick(entry);
+          };
+          item.onpointermove = () => highlight(position);
+          return item;
+        }
+
+        function open(found) {
+          shown = found.slice(0, MAX_RESULTS);
+          list.replaceChildren(...shown.map(option));
+          if (!shown.length) {
+            const none = document.createElement("li");
+            none.className = "none";
+            none.textContent = "No labels match";
+            list.append(none);
+          }
+          list.hidden = false;
+          input.setAttribute("aria-expanded", "true");
+          highlight(-1);
+        }
+
+        function close() {
+          list.hidden = true;
+          shown = [];
+          active = -1;
+          input.setAttribute("aria-expanded", "false");
+          input.removeAttribute("aria-activedescendant");
+        }
+
+        function highlight(position) {
+          const items = list.querySelectorAll("li[role=option]");
+          items.forEach((item, i) => item.setAttribute("aria-selected", String(i === position)));
+          active = position;
+          if (position >= 0 && items[position]) {
+            input.setAttribute("aria-activedescendant", items[position].id);
+            items[position].scrollIntoView({ block: "nearest" });
+          } else {
+            input.removeAttribute("aria-activedescendant");
+          }
+        }
+
+        async function update() {
+          clear.hidden = !input.value;
+          const text = input.value;
+          if (!text.trim()) return close();
+          if (!index) {
+            building = building || buildIndex();
+            index = await building;
+            building = null;
+          }
+          // The box may have changed while the rows were read.
+          if (input.value !== text) return;
+          open(matches(text));
+        }
+
+        // The zoom that fits a span either side of the label, as a share of
+        // the world, into the map's size in pixels.
+        function fit(span, pixels) {
+          return span > 0 ? Math.log2((pixels * MARGIN) / (2 * span * WORLD_PX)) : Infinity;
+        }
+
+        function mercatorY(lat) {
+          const clamped = Math.max(-85.05, Math.min(85.05, lat));
+          return Math.log(Math.tan(Math.PI / 4 + (clamped * Math.PI) / 360)) / (2 * Math.PI);
+        }
+
+        function pick(entry) {
+          input.value = entry.text;
+          clear.hidden = false;
+          close();
+          const [lon, lat] = entry.point;
+          const [west, south, east, north] = entry.extent;
+          const size = widget.closest("om-map").getBoundingClientRect();
+          const across = Math.max(lon - west, east - lon) / 360;
+          const up = Math.max(mercatorY(lat) - mercatorY(south), mercatorY(north) - mercatorY(lat));
+          let zoom = Math.min(CLOSEST, fit(across, size.width), fit(up, size.height));
+          zoom = Math.max(zoom, entry.minzoom + PAST_MINZOOM, 0);
+          if (typeof entry.layer.max === "number") zoom = Math.min(zoom, entry.layer.max - PAST_MINZOOM);
+          context.emit("fly-to", { center: [lon, lat], zoom });
+        }
+
+        input.addEventListener("input", update);
+        input.addEventListener("focus", () => {
+          if (input.value.trim()) update();
+        });
+        input.addEventListener("blur", close);
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            if (list.hidden) return void update();
+            if (!shown.length) return;
+            // Past either end, back to the box, as a combobox does.
+            const next = active + (event.key === "ArrowDown" ? 1 : -1);
+            highlight(next < -1 ? shown.length - 1 : next >= shown.length ? -1 : next);
+          } else if (event.key === "Enter") {
+            event.preventDefault();
+            const chosen = shown[active >= 0 ? active : 0];
+            if (chosen) pick(chosen.entry);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            if (!list.hidden) return close();
+            input.value = "";
+            clear.hidden = true;
+          }
+        });
+        // Pressed without taking focus from the box, so it does not close the
+        // list on its way to clearing it.
+        clear.addEventListener("pointerdown", (event) => event.preventDefault());
+        clear.addEventListener("click", () => {
+          input.value = "";
+          clear.hidden = true;
+          close();
+          input.focus();
+        });
+
+        this.render = (ctx) => {
+          context = ctx;
+          // A label layer's rows changed: read them again at the next search.
+          index = null;
+        };
+      </script>
+    </om-widget>

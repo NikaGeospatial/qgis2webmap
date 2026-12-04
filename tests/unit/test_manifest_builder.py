@@ -71,6 +71,8 @@ from nika_onlymap_exporter.core.manifest_builder import (
 
 RED = Color(r=255, g=0, b=0)
 BLUE = Color(r=0, g=0, b=255)
+# HTML's own attributes, valid on any element; the schema lists OnlyMap's.
+HTML_GLOBAL_ATTRIBUTES = frozenset({"class", "id", "style", "title", "hidden"})
 WHITE = Color(r=255, g=255, b=255)
 GEOJSON = {
     "type": "FeatureCollection",
@@ -1087,6 +1089,11 @@ class TestAttributeContract:
         unknown: list[str] = []
         for element, attributes in re.findall(r"<(om-[a-z]+)\b([^>]*)>", markup):
             for name in re.findall(r'(?:^|\s)([a-z][a-z0-9-]*)="', attributes):
+                # HTML's own attributes, which every element has and the
+                # runtime does not read: the search widget's class, style
+                # and data-layers (`build_search_widget`).
+                if name in HTML_GLOBAL_ATTRIBUTES or name.startswith("data-"):
+                    continue
                 if name not in known_attributes.get(element, set()):
                     unknown.append(f"{element}[{name}]")
 

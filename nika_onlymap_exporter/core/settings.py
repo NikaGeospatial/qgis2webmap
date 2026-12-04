@@ -502,6 +502,7 @@ CHROME_FIELDS = (
     "show_zoom_controls",
     "show_scale_bar",
     "show_measure",
+    "show_search",
     "measure_units",
     "show_title",
     "show_abstract",
@@ -547,6 +548,7 @@ class DialogState:
     show_zoom_controls: bool = True
     show_scale_bar: bool = True
     show_measure: bool = True
+    show_search: bool = True
     # One of `MEASURE_UNITS`, chosen beside the Measure tool switch; the
     # scale bar reads in it too.
     measure_units: str = "metric"
@@ -702,6 +704,7 @@ class DialogState:
             show_zoom_controls=self.show_zoom_controls,
             show_scale_bar=self.show_scale_bar,
             show_measure=self.show_measure,
+            show_search=self.show_search,
             measure_units=self.measure_units,
             popup_on_hover=self.popup_on_hover,
             show_title=self.show_title,
@@ -765,6 +768,8 @@ def load_state(project: QgsProject) -> DialogState:
             # Absent from a project saved before the measure tool existed, which
             # picks up the new default for the same reason `showTitle` does.
             state.show_measure = bool(widgets.get("measure", True))
+            # Absent from a project saved before the search existed: on.
+            state.show_search = bool(widgets.get("search", True))
             # Absent from a project saved before the units could be chosen:
             # metric, which is what its maps measured in.
             state.measure_units = _read_measure_units(widgets.get("measureUnits"))
@@ -914,6 +919,7 @@ def save_state(project: QgsProject, state: DialogState) -> None:
                 "zoomControls": state.show_zoom_controls,
                 "scaleBar": state.show_scale_bar,
                 "measure": state.show_measure,
+                "search": state.show_search,
                 "measureUnits": state.measure_units,
                 "popupOnHover": state.popup_on_hover,
                 "showTitle": state.show_title,

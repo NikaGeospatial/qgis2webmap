@@ -81,6 +81,21 @@ class TestSettingsPersistence:
         assert restored.layers["abc"].include is False
         assert restored.layers["abc"].label is True
 
+    def test_the_label_search_choice_round_trips(self, project) -> None:
+        save_state(project, DialogState(show_search=False))
+        assert load_state(project).show_search is False
+        save_state(project, DialogState(show_search=True))
+        assert load_state(project).show_search is True
+
+    def test_a_project_saved_before_the_search_gets_it_on(self, project) -> None:
+        import json
+
+        save_state(project, DialogState(show_legend=False))
+        widgets = json.loads(project.readEntry("qgis2webmap", "widgets", "")[0])
+        del widgets["search"]
+        project.writeEntry("qgis2webmap", "widgets", json.dumps(widgets))
+        assert load_state(project).show_search is True
+
     def test_the_measure_tool_choice_round_trips(self, project) -> None:
         save_state(project, DialogState(show_measure=False))
         assert load_state(project).show_measure is False
@@ -434,6 +449,24 @@ class TestPreview:
 
         _result, outcome = build_artifact(export, tmp_path / "map.html")
         assert "om-view-changed" not in outcome.path.read_text()
+
+
+class TestLabelSearchSwitch:
+    """The Appearance tab's Label search switch, with the other map controls."""
+
+    def test_it_is_on_and_unticking_it_leaves_the_search_off(
+        self, qgis_app, project, make_memory_layer
+    ) -> None:
+        dialog = TestTabCorner()._dialog(project, make_memory_layer)
+        try:
+            check = dialog.widget_checks["search"]
+            assert check.text() == "Label search"
+            assert check.isChecked()
+            check.setChecked(False)
+            assert dialog.state.show_search is False
+            assert dialog.state.to_export_settings().show_search is False
+        finally:
+            dialog.close()
 
 
 class TestMeasureToolSwitch:

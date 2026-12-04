@@ -31,6 +31,7 @@ import json
 import math
 from collections.abc import Sequence
 from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Literal
 
 from .export_ir import (
@@ -61,7 +62,8 @@ from .export_ir import (
 )
 from .label_points import (
     LABEL_PROPERTY,
-    build_label_collection,
+    RepeatedLabels,
+    build_label_collection_noting_repeats,
     collect_character_set,
     label_box_padding,
 )
@@ -809,6 +811,84 @@ def _label_zoom_range_attribute(layer: ExportLayer) -> tuple[str, str] | None:
 
 # The label point property the label layer's `min-zoom-field` reads.
 MIN_ZOOM_PROPERTY = "minzoom"
+
+# The label point property that makes a label one the search widget lists
+# (`templates/search-widget.html`): the bounds of the feature it labels, as
+# [west, south, east, north]. One label point per feature carries it.
+SEARCH_EXTENT_PROPERTY = "extent"
+
+
+def _extent(geometry: dict[str, Any] | None) -> list[float] | None:
+    """A GeoJSON geometry's bounds as [west, south, east, north]."""
+    if not geometry:
+        return None
+    xs: list[float] = []
+    ys: list[float] = []
+
+    def walk(node: Any) -> None:
+        if isinstance(node, (list, tuple)) and node:
+            if isinstance(node[0], (int, float)):
+                xs.append(float(node[0]))
+                ys.append(float(node[1]))
+            else:
+                for child in node:
+                    walk(child)
+
+    if geometry.get("type") == "GeometryCollection":
+        for part in geometry.get("geometries") or ():
+            walk((part or {}).get("coordinates"))
+    else:
+        walk(geometry.get("coordinates"))
+    if not xs:
+        return None
+    return [round(min(xs), 7), round(min(ys), 7), round(max(xs), 7), round(max(ys), 7)]
+
+
+def _searchable(
+    collection: dict[str, Any],
+    repeats: RepeatedLabels,
+    geojson: dict[str, Any] | None,
+    zooms: tuple[float | None, ...] | None,
+) -> dict[str, Any]:
+    """`collection` with the bounds of each labelled feature on one of its
+    label points, which the search lists it by.
+
+    That point is the one a reader sees soonest - the one nearest the middle
+    of a line labelled along its length, then the one with the lowest zoom -
+    and never one left out for want of room: a feature whose every label is
+    left out is not listed, as its name is nowhere on the map.
+    """
+    features = collection["features"]
+    sources = (geojson or {}).get("features") or []
+    if len(repeats.owners) != len(features):
+        raise ValueError(
+            f"{len(repeats.owners)} label owners for {len(features)} label points"
+        )
+    chosen: dict[int, int] = {}
+    for index, owner in enumerate(repeats.owners):
+        zoom = zooms[index] if zooms is not None else 0.0
+        if zoom is None:
+            continue
+        key = (index in repeats.extras, zoom, index)
+        best = chosen.get(owner)
+        if best is None:
+            chosen[owner] = index
+            continue
+        best_zoom = zooms[best] if zooms is not None else 0.0
+        if key < (best in repeats.extras, best_zoom, best):
+            chosen[owner] = index
+    marked = list(features)
+    for owner, index in chosen.items():
+        geometry = sources[owner].get("geometry") if owner < len(sources) else None
+        extent = _extent(geometry)
+        if extent is None:
+            continue
+        feature = marked[index]
+        marked[index] = {
+            **feature,
+            "properties": {**feature["properties"], SEARCH_EXTENT_PROPERTY: extent},
+        }
+    return {**collection, "features": marked}
 
 
 def _staged(
@@ -1794,12 +1874,18 @@ def _live_layer_element(
 
 
 def build_label_element(
-    layer: ExportLayer, indent: str = "    ", compress_data: bool = False
+    layer: ExportLayer,
+    indent: str = "    ",
+    compress_data: bool = False,
+    searchable: bool = False,
 ) -> str:
     """The companion `<om-layer type="TextLayer">` carrying a layer's labels.
 
     Returns `""` when the layer is not labelled, or when no feature produced a
     usable label point -- an empty TextLayer is pure cost.
+
+    `searchable` marks one label point per feature for the search widget
+    (`_searchable`).
 
     The label layer is deliberately NOT pickable: labels sit on top of their
     features, and a pickable text layer would swallow the clicks meant for the
@@ -1810,7 +1896,7 @@ def build_label_element(
     if not (labeling.enabled and labeling.field_name) or labels_never_fit(layer):
         return ""
 
-    collection = build_label_collection(
+    collection, repeats = build_label_collection_noting_repeats(
         layer.geojson,
         labeling.field_name,
         capitalization=labeling.capitalization,
@@ -1823,6 +1909,8 @@ def build_label_element(
     )
     if collection is None:
         return ""
+    if searchable:
+        collection = _searchable(collection, repeats, layer.geojson, layer.label_zooms)
     if layer.label_zooms is not None:
         collection = _staged(collection, layer.label_zooms)
 
@@ -2325,6 +2413,9 @@ WIDGET_POSITIONS = {
     # The page's notice of a layer that could not load
     # (`templates/layer-notice.html`), added only when one fails.
     "layer-notice": "bottom-left",
+    # Under the legend, in the corner a reader looks to for what is on the
+    # map (`build_search_widget`).
+    "search": "top-right",
 }
 
 # The bottom-left corner as a pyramid: the widest control at the bottom, each
@@ -2828,6 +2919,65 @@ def _switchable_layer_count(project: ExportProject) -> int:
     return count
 
 
+# The label search: our own scripted widget, the one piece of the manifest
+# that is code rather than markup, kept in its own file to be read whole.
+SEARCH_WIDGET_PATH = (
+    Path(__file__).resolve().parent.parent / "templates" / ("search-widget.html")
+)
+
+
+def searchable_label_layers(project: ExportProject) -> list[ExportLayer]:
+    """The layers whose labels the search widget lists: every labelled layer
+    when the widget is on, none when it is off.
+
+    Over-counts as `_switchable_layer_count` does: a layer none of whose
+    features has a usable label has no label layer, which this cannot know
+    without building it. The widget reads such a layer as having no rows.
+    """
+    if not project.settings.show_search:
+        return []
+    return [
+        layer
+        for layer in project.exportable_layers
+        if layer.labeling.enabled
+        and layer.labeling.field_name
+        and not labels_never_fit(layer)
+    ]
+
+
+def build_search_widget(project: ExportProject, indent: str = "    ") -> str:
+    """The label search (`templates/search-widget.html`), or `""` on a map
+    with nothing to search or with the search switched off.
+
+    Each label layer goes in `data-layers` with the name of the layer it
+    labels and the zooms it shows between, which the widget frames a picked
+    label within.
+    """
+    layers = []
+    for layer in searchable_label_layers(project):
+        low, high = layer.visible_zoom_range or (ZOOM_FLOOR, ZOOM_CEILING)
+        if layer.label_min_zoom is not None:
+            low = max(low, float(layer.label_min_zoom))
+        layers.append(
+            {
+                "id": f"{layer.layer_id}-labels",
+                "name": layer.name,
+                "min": low,
+                "max": high if high < ZOOM_CEILING else None,
+            }
+        )
+    if not layers:
+        return ""
+    template = SEARCH_WIDGET_PATH.read_text(encoding="utf-8").rstrip()
+    markup = template.replace("@POSITION@", WIDGET_POSITIONS["search"]).replace(
+        "@LAYERS@", escape_attr(json.dumps(layers, separators=(",", ":")))
+    )
+    return "\n".join(
+        indent + line.removeprefix("    ") if line else line
+        for line in markup.splitlines()
+    )
+
+
 def build_widget_elements(project: ExportProject, indent: str = "    ") -> str:
     """Widgets, on by default.
 
@@ -2863,6 +3013,10 @@ def build_widget_elements(project: ExportProject, indent: str = "    ") -> str:
                 if styles
                 else f"{opening}</om-widget>"
             )
+    # After the legend, so its corner stacks it underneath.
+    search = build_search_widget(project, indent)
+    if search:
+        widgets.append(search)
     # A lone layer gets one too when it opens switched off: there is nothing
     # else to switch it on with.
     if settings.show_layer_switcher and (
@@ -3073,7 +3227,12 @@ def build_manifest(
     # stacks children in document order, so labels emitted next to their own
     # layer would be painted over by whatever draws above it.
     for layer in project.exportable_layers:
-        labels = build_label_element(layer, inner, compress_data=compress_data)
+        labels = build_label_element(
+            layer,
+            inner,
+            compress_data=compress_data,
+            searchable=project.settings.show_search,
+        )
         if labels:
             sections.append(labels)
 

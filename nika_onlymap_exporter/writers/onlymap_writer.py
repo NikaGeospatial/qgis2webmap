@@ -43,6 +43,7 @@ from ..core.manifest_builder import (
     collect_attributions,
     needs_static_legend,
     opening_view_data,
+    searchable_label_layers,
     texture_credit,
 )
 from ..core.widget_colors import resolve_widget_colors
@@ -600,14 +601,18 @@ def _widget_color_block(project: ExportProject) -> str:
 
     # Our own static legend has no type, so the scale's transform never
     # reaches it (`_WIDGET_ORIGINS`), and the caps it sits under are not
-    # divided by the scale either.
-    legend_scaled = not needs_static_legend(project)
+    # divided by the scale either - unless the search is under it, when the
+    # corner is scaled as one (`_top_right_stack_block`) and grows it too.
+    searching = bool(searchable_label_layers(project))
+    legend_scaled = not needs_static_legend(project) or searching
     scale_block = _chrome_scale_block(settings.chrome_scale, legend_scaled)
     if scale_block:
         blocks.append(scale_block)
         stack_block = _top_left_stack_block(project)
         if stack_block:
             blocks.append(stack_block)
+        if searching:
+            blocks.append(_top_right_stack_block(settings.chrome_scale))
 
     size_block = _panel_size_block(settings, legend_scaled)
     if size_block:
@@ -898,6 +903,26 @@ def _top_left_stack_block(project: ExportProject) -> str:
             "        transform-origin: top left;",
             "      }",
             '      [data-om-widget-slot="top-start"] > om-widget {',
+            "        transform: none;",
+            "      }",
+        ]
+    )
+
+
+def _top_right_stack_block(scale: float) -> str:
+    """Scale the top-right corner as one when the search is under the legend.
+
+    The same reason as `_top_left_stack_block`: scaled on its own, the legend
+    grew down over the search box. The search is our own widget, with no type
+    for `_WIDGET_ORIGINS` to reach, so this is also what scales it.
+    """
+    return "\n".join(
+        [
+            '      [data-om-widget-slot="top-end"] {',
+            f"        transform: scale({scale});",
+            "        transform-origin: top right;",
+            "      }",
+            '      [data-om-widget-slot="top-end"] > om-widget {',
             "        transform: none;",
             "      }",
         ]

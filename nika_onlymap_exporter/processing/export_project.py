@@ -63,6 +63,7 @@ WIDGET_PARAMETERS = (
     ("ZOOM_CONTROLS", "show_zoom_controls"),
     ("SCALE_BAR", "show_scale_bar"),
     ("MEASURE", "show_measure"),
+    ("SEARCH", "show_search"),
 )
 
 
@@ -78,6 +79,7 @@ class ExportProjectAlgorithm(QgsProcessingAlgorithm):
     ZOOM_CONTROLS = "ZOOM_CONTROLS"
     SCALE_BAR = "SCALE_BAR"
     MEASURE = "MEASURE"
+    SEARCH = "SEARCH"
     EXPORT_BLOCKED = "EXPORT_BLOCKED"
 
     def createInstance(self):  # noqa: N802 -- QGIS Processing API
@@ -161,6 +163,7 @@ class ExportProjectAlgorithm(QgsProcessingAlgorithm):
             (self.ZOOM_CONTROLS, N_("Zoom controls")),
             (self.SCALE_BAR, N_("Scale bar")),
             (self.MEASURE, N_("Measure tool")),
+            (self.SEARCH, N_("Label search")),
         ):
             self.addParameter(QgsProcessingParameterBoolean(key, tr(label), True))
 

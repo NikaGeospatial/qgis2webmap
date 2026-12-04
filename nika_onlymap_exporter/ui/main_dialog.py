@@ -2649,6 +2649,7 @@ class MainDialog(QDialog):
             ("zoomControls", tr("Zoom controls"), self.state.show_zoom_controls),
             ("scaleBar", tr("Scale bar"), self.state.show_scale_bar),
             ("measure", tr("Measure tool"), self.state.show_measure),
+            ("search", tr("Label search"), self.state.show_search),
         ):
             check = QCheckBox(label, page)
             check.setChecked(current)
@@ -2954,6 +2955,7 @@ class MainDialog(QDialog):
             "zoomControls": "show_zoom_controls",
             "scaleBar": "show_scale_bar",
             "measure": "show_measure",
+            "search": "show_search",
         }[key]
         setattr(self.state, attribute, value)
 
