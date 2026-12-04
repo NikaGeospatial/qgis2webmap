@@ -137,7 +137,7 @@ tile layers in their publisher's style; WFS, OGC API Features and ArcGIS
 FeatureServer layers loaded live, with their exported copy as the fallback; and
 a time slider for WMS-T layers and vector layers that follow QGIS's time. Every
 map ships a legend, layer switcher, zoom controls, a scale bar and a measure
-tool.
+tool, and a map with labels a label search.
 
 Anything that will not survive the trip is listed in the **Fidelity** tab
 *before* you export, classified as preserved, approximated, raster-fallback,
