@@ -75,10 +75,12 @@ SETTLING = (
   return performance.now() - start;
 }"""
 )
-# The widths of the legend and of the search box under it.
-WIDTHS = """() => ['om-widget[type=legend]', 'om-widget.q2w-search'].map(
-  (selector) => document.querySelector(selector).getBoundingClientRect().width
-)"""
+# The widths of the legend and of the search box under it, as drawn: the box
+# inside the widget, which could be narrower than the widget around it.
+WIDTHS = """() => [
+  document.querySelector('om-widget[type=legend]'),
+  document.querySelector('om-widget.q2w-search').shadowRoot.querySelector('.panel'),
+].map((element) => element.getBoundingClientRect().width)"""
 # The width the box widens to while in use.
 IN_USE_WIDTH = 240
 CAMERA = (
@@ -162,6 +164,21 @@ def search_map(runtime, tmp_path_factory):
 def unsearchable_map(runtime, tmp_path_factory):
     destination = tmp_path_factory.mktemp("no-search")
     settings = ExportSettings(show_title=False, show_search=False)
+    return (
+        OnlyMapWriter(runtime_provider=runtime)
+        .write(_project(settings), destination)
+        .entry_path
+    )
+
+
+# Wider than the box ever widens to: the box keeps the legend's width throughout.
+WIDE_LEGEND = 300
+
+
+@pytest.fixture(scope="module")
+def wide_legend_map(runtime, tmp_path_factory):
+    destination = tmp_path_factory.mktemp("wide-legend")
+    settings = ExportSettings(show_title=False, legend_width=WIDE_LEGEND)
     return (
         OnlyMapWriter(runtime_provider=runtime)
         .write(_project(settings), destination)
@@ -348,6 +365,19 @@ class TestTheBoxWidth:
         opened.wait_for_function(
             f"() => Math.abs(({WIDTHS})()[1] - {legend}) < 1", timeout=5_000
         )
+
+    def test_beside_a_wider_legend_it_keeps_the_legends_width(
+        self, page, wide_legend_map
+    ) -> None:
+        errors = _open(page, wide_legend_map)
+        legend, search = page.evaluate(WIDTHS)
+        assert legend == pytest.approx(WIDE_LEGEND, abs=1)
+        assert search == pytest.approx(legend, abs=1)
+        page.locator(BOX).click()
+        page.locator(BOX).press_sequentially("baj", delay=30)
+        page.wait_for_timeout(400)
+        assert page.evaluate(WIDTHS) == pytest.approx([legend, legend], abs=1)
+        assert not errors, errors
 
 
 def test_switched_off_the_map_has_no_search(page, unsearchable_map) -> None:

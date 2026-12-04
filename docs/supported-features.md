@@ -546,8 +546,8 @@ so a label left out because it never has room is not listed, and a line
 labelled along its length is listed once. The map flies there, zooming out
 and back in on the way, unless the map was exported with **Reduce motion**
 ticked or the reader's computer is set to reduce motion: then it jumps
-straight there. At rest the box is as wide as the legend above it, and it
-widens while the reader types.
+straight there. The box is as wide as the legend above it; beside a narrow
+legend it widens while the reader types.
 
 A WMS or WMTS layer's legend entry carries the picture the service draws for
 its legend, under the layer's name, as in QGIS. The reader's browser loads it

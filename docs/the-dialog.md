@@ -336,7 +336,8 @@ centres on that label and zooms to fit the feature it names, never so far
 out that the label itself is hidden; it flies there, unless **Reduce motion**
 under [Behaviour](#behaviour) is ticked. When labels on two layers share a
 text, the list shows the layer of each. At rest the box is as wide as the
-legend, and it widens while someone types in it. A map with no labels has no
+legend, and it widens while someone types in it if the legend is narrower
+than that. A map with no labels has no
 search box, whatever this switch says.
 
 Beside **Legend** and **Layer switcher**, while each is ticked, two boxes set
