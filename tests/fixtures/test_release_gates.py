@@ -260,6 +260,9 @@ STEP = 0.1
 # Qt measures the text here and the reader's browser draws it, perhaps in a
 # slightly different face: this much is allowed either way, and no more.
 FONT_SLACK = 0.10
+# Two labels whose boxes all but touch read as one: a label counts as having
+# room once a hairline of clear space, this many pixels, parts it from the rest.
+CLEARANCE_PX = 2.0
 NOTE_COUNT = re.compile(r"([\d,]+) of ([\d,]+) labels sit on top of another")
 
 
@@ -274,6 +277,9 @@ class Label:
     half_width: float
     half_height: float
     font: tuple = ("", 0.0, 0.0, 0.0)
+    # Where the search centres the map on this label's feature, when not on
+    # the label itself.
+    centre: tuple | None = None
 
     def placed_as(self, text: str, lon: float, lat: float) -> Label:
         """Another label in this one's layer and style, at a point of its own."""
@@ -298,8 +304,9 @@ class Label:
         return x, y
 
 
-def _apart_from(a: Label, b: Label, scale: float) -> float:
-    """The zoom from which the two boxes, each grown by `scale`, stop touching.
+def _apart_from(a: Label, b: Label, scale: float, clearance: float = 0.0) -> float:
+    """The zoom from which the two boxes, each grown by `scale`, are
+    `clearance` pixels apart.
 
     They are apart once either their horizontal or their vertical distance
     covers their half sizes; distances double with each zoom.
@@ -307,8 +314,8 @@ def _apart_from(a: Label, b: Label, scale: float) -> float:
     (ax, ay), (bx, by) = a.pixel(), b.pixel()
     zooms = []
     for distance, need in (
-        (abs(ax - bx), (a.half_width + b.half_width) * scale),
-        (abs(ay - by), (a.half_height + b.half_height) * scale),
+        (abs(ax - bx), (a.half_width + b.half_width) * scale + clearance),
+        (abs(ay - by), (a.half_height + b.half_height) * scale + clearance),
     ):
         zooms.append(math.log2(need / distance) if distance > 0 else math.inf)
     return min(zooms)
@@ -372,6 +379,7 @@ def _labels(html: str) -> list[Label]:
                     half_width=width / 2 + pad_x,
                     half_height=size / 2 + pad_y,
                     font=(tag["font-family"], size, pad_x, pad_y),
+                    centre=tuple(properties["at"]) if "at" in properties else None,
                 )
             )
     return labels
@@ -466,7 +474,7 @@ class TestLabelsShowWhereTheyHaveRoom:
                 blocked = any(
                     b is not a
                     and b.minzoom <= zoom + 1e-6
-                    and _apart_from(a, b, 1 + FONT_SLACK) > zoom
+                    and _apart_from(a, b, 1 + FONT_SLACK, CLEARANCE_PX) > zoom
                     for b in shown
                 )
                 if not blocked:
@@ -537,8 +545,10 @@ class TestLabelsShowWhereTheyHaveRoom:
         assert len(rows) > 1, "the long line should carry its label more than once"
         (found,) = [label for label in rows if label.extent is not None]
         middle = built["middles"]["Long River"]
-        # Within a twentieth of the line's 20 degrees of the point halfway along.
-        assert math.hypot(found.lon - middle.x(), found.lat - middle.y()) < 1.0
+        lon, lat = found.centre or (found.lon, found.lat)
+        # Within a hundredth of a degree of the point halfway along, as QGIS
+        # measures it.
+        assert math.hypot(lon - middle.x(), lat - middle.y()) < 0.01
 
 
 class TestTheSearchFollowsTheDialog:
