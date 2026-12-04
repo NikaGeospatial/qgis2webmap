@@ -221,7 +221,8 @@
         "tests/browser/test_attribute_filter.py",
         "tests/browser/test_cartograph_acceptance.py",
         "tests/browser/test_cartograph_static.py",
-        "tests/browser/test_cartograph_text.py"
+        "tests/browser/test_cartograph_text.py",
+        "tests/browser/test_search_widget.py"
       ]
     },
     "templates": {
@@ -326,7 +327,8 @@
         "tests/browser/test_map_layout.py",
         "tests/browser/test_basemap_switcher.py",
         "tests/browser/test_attribute_filter.py",
-        "tests/browser/test_preview_reload.py"
+        "tests/browser/test_preview_reload.py",
+        "tests/browser/test_search_widget.py"
       ]
     },
     "i18n": {
