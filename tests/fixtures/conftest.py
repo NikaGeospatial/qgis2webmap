@@ -91,6 +91,83 @@ def points_categorized(project):
     return project
 
 
+def _label_over_point(layer, field_name):
+    """Labels centred on each point, as the gates' geometry assumes."""
+    settings = qgis_core.QgsPalLayerSettings()
+    settings.fieldName = field_name
+    settings.placement = qgis_core.Qgis.LabelPlacement.OverPoint
+    layer.setLabeling(qgis_core.QgsVectorLayerSimpleLabeling(settings))
+    layer.setLabelsEnabled(True)
+
+
+# Where the crowded fixture's 30 points are packed, and the labels well away
+# from them that a crowd must not hold back.
+CROWD_CENTRE = (10.0, 50.0)
+CROWD_SIZE = 30
+LONE_TOWNS = {
+    "Northgate": (10.0, 52.5),
+    "Eastholm": (13.5, 50.0),
+    "Southmere": (10.0, 47.5),
+    "Westbury": (6.5, 50.0),
+}
+# Two labels on the very same spot: one of them can never have room.
+TWINS = {"Twin Oak": (16.0, 46.0), "Twin Elm": (16.0, 46.0)}
+
+
+@pytest.fixture
+def crowded_labels(project):
+    """The 0.3.3 bug's shape: a dense crowd of labels and lone labels far from
+    it on the same layer, two labels on one spot, labelled polygons of
+    different sizes and a long line labelled along its length."""
+    cx, cy = CROWD_CENTRE
+    crowd = [
+        ([f"Crowd {i + 1}"], [cx + (i % 6) * 0.0004, cy + (i // 6) * 0.0004])
+        for i in range(CROWD_SIZE)
+    ]
+    lone = [([name], list(where)) for name, where in LONE_TOWNS.items()]
+    twins = [([name], list(where)) for name, where in TWINS.items()]
+    towns = _layer("towns", "Point", "EPSG:4326", ["name:string"], crowd + lone + twins)
+    _label_over_point(towns, "name")
+
+    parcels = _layer(
+        "parcels",
+        "Polygon",
+        "EPSG:4326",
+        ["name:string"],
+        [
+            (["Small Parcel"], [20.0, 40.0, 20.01, 40.0, 20.01, 40.01, 20.0, 40.01]),
+            (["Wide Estate"], [22.0, 40.0, 25.0, 40.0, 25.0, 42.0, 22.0, 42.0]),
+            # Its label lands in the middle of the crowd on the other layer: QGIS
+            # keeps labels apart across layers, not only within one.
+            (
+                ["Market Square"],
+                [9.999, 49.999, 10.003, 49.999, 10.003, 50.003, 9.999, 50.003],
+            ),
+        ],
+    )
+    _label(parcels, "name")
+
+    rivers = _layer(
+        "rivers",
+        "LineString",
+        "EPSG:4326",
+        ["name:string"],
+        [(["Long River"], [0.0, 30.0, 5.0, 30.5, 10.0, 30.0, 15.0, 30.5, 20.0, 30.0])],
+    )
+    settings = qgis_core.QgsPalLayerSettings()
+    settings.fieldName = "name"
+    settings.placement = qgis_core.Qgis.LabelPlacement.Line
+    settings.repeatDistance = 40.0
+    settings.repeatDistanceUnit = qgis_core.Qgis.RenderUnit.Millimeters
+    rivers.setLabeling(qgis_core.QgsVectorLayerSimpleLabeling(settings))
+    rivers.setLabelsEnabled(True)
+
+    for layer in (towns, parcels, rivers):
+        project.addMapLayer(layer)
+    project.setTitle("Crowded labels")
+    return project
+
+
 @pytest.fixture
 def lines_graduated(project):
     """Line layer with a graduated renderer and scale-range visibility."""
@@ -183,6 +260,7 @@ ALL_FIXTURES = (
     "polygons_grouped",
     "mixed_crs",
     "antimeridian",
+    "crowded_labels",
 )
 
 
