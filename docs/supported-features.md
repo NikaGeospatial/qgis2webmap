@@ -543,7 +543,7 @@ label with the same text the list says which layer each is on. The map then
 centres on that label, zoomed in or out to fit the feature it names, but
 never so far out that the label is hidden. It finds the labels the map shows,
 so a label left out because it never has room is not listed, and a line
-labelled along its length is listed once. The map flies there, zooming out
+labelled along its length is listed once and found at its middle. The map flies there, zooming out
 and back in on the way, unless the map was exported with **Reduce motion**
 ticked or the reader's computer is set to reduce motion: then it jumps
 straight there. The box is as wide as the legend above it; beside a narrow

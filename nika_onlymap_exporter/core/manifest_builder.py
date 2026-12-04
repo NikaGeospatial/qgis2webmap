@@ -816,6 +816,9 @@ MIN_ZOOM_PROPERTY = "minzoom"
 # (`templates/search-widget.html`): the bounds of the feature it labels, as
 # [west, south, east, north]. One label point per feature carries it.
 SEARCH_EXTENT_PROPERTY = "extent"
+# Where the search centres a line it lists: the point halfway along it, which
+# a line labelled again and again along its length may have no label on.
+SEARCH_CENTRE_PROPERTY = "at"
 
 
 def _extent(geometry: dict[str, Any] | None) -> list[float] | None:
@@ -844,6 +847,28 @@ def _extent(geometry: dict[str, Any] | None) -> list[float] | None:
     return [round(min(xs), 7), round(min(ys), 7), round(max(xs), 7), round(max(ys), 7)]
 
 
+def _middle(geometry: dict[str, Any] | None) -> list[float] | None:
+    """The point halfway along a line (all its parts in turn), or `None` for
+    anything else."""
+    if not geometry or geometry.get("type") not in ("LineString", "MultiLineString"):
+        return None
+    coordinates = geometry.get("coordinates") or []
+    parts = [coordinates] if geometry["type"] == "LineString" else coordinates
+    segments = [
+        ((float(a[0]), float(a[1])), (float(b[0]), float(b[1])))
+        for part in parts
+        for a, b in zip(part, part[1:])
+    ]
+    lengths = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in segments]
+    remaining = sum(lengths) / 2
+    for ((ax, ay), (bx, by)), length in zip(segments, lengths):
+        if length and remaining <= length:
+            share = remaining / length
+            return [ax + (bx - ax) * share, ay + (by - ay) * share]
+        remaining -= length
+    return None
+
+
 def _searchable(
     collection: dict[str, Any],
     repeats: RepeatedLabels,
@@ -856,7 +881,8 @@ def _searchable(
     That point is the one a reader sees soonest - the one nearest the middle
     of a line labelled along its length, then the one with the lowest zoom -
     and never one left out for want of room: a feature whose every label is
-    left out is not listed, as its name is nowhere on the map.
+    left out is not listed, as its name is nowhere on the map. A line's also
+    carries the point halfway along it, which the search centres on.
     """
     features = collection["features"]
     sources = (geojson or {}).get("features") or []
@@ -884,10 +910,11 @@ def _searchable(
         if extent is None:
             continue
         feature = marked[index]
-        marked[index] = {
-            **feature,
-            "properties": {**feature["properties"], SEARCH_EXTENT_PROPERTY: extent},
-        }
+        properties = {**feature["properties"], SEARCH_EXTENT_PROPERTY: extent}
+        middle = _middle(geometry)
+        if middle is not None:
+            properties[SEARCH_CENTRE_PROPERTY] = middle
+        marked[index] = {**feature, "properties": properties}
     return {**collection, "features": marked}
 
 

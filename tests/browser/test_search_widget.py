@@ -27,6 +27,7 @@ from nika_onlymap_exporter.core.export_ir import (
     Extent,
     GeometryKind,
     LabelingSpec,
+    LineLabelRepeat,
     PopupSpec,
     RendererKind,
     RendererSpec,
@@ -92,6 +93,10 @@ CAMERA = (
   return el.getCamera();
 }"""
 )
+# A bent line 8 degrees long, labelled again and again along it: halfway along
+# it is (34, 0), where none of its labels need be.
+RIVER = [[30.0, 0.0], [36.0, 0.0], [36.0, 2.0]]
+RIVER_MIDDLE = (34.0, 0.0)
 # deck.gl's world is 512 pixels wide at zoom 0, as the widget reckons it.
 WORLD_PX = 512
 
@@ -106,7 +111,7 @@ def _box(corners) -> dict:
     return {"type": "Polygon", "coordinates": [ring]}
 
 
-def _layer(layer_id, name, kind, features, zooms=None) -> ExportLayer:
+def _layer(layer_id, name, kind, features, zooms=None, labeling=None) -> ExportLayer:
     return ExportLayer(
         layer_id=layer_id,
         name=name,
@@ -118,7 +123,7 @@ def _layer(layer_id, name, kind, features, zooms=None) -> ExportLayer:
             kind=RendererKind.SINGLE,
             symbol=SymbolSpec(fill_color=Color(r=31, g=119, b=180), radius=4.0),
         ),
-        labeling=LabelingSpec(enabled=True, field_name="name"),
+        labeling=labeling or LabelingSpec(enabled=True, field_name="name"),
         popup=PopupSpec(enabled=False),
         label_zooms=zooms,
     )
@@ -142,9 +147,21 @@ def _project(settings: ExportSettings) -> ExportProject:
         [_feature(_box(FIELD), "931"), _feature(_box(PLAIN), "Wide plain")],
         zooms=(FIELD_LABEL_ZOOM, 0.0),
     )
+    rivers = _layer(
+        "rivers",
+        "Rivers",
+        GeometryKind.LINE,
+        [_feature({"type": "LineString", "coordinates": RIVER}, "Long River")],
+        labeling=LabelingSpec(
+            enabled=True,
+            field_name="name",
+            measure_plane="degrees",
+            repeat=LineLabelRepeat(0.5, 1e-2),
+        ),
+    )
     return ExportProject(
         title="Search map",
-        layers=(sections, towns),
+        layers=(sections, rivers, towns),
         extent=Extent(west=0.0, south=0.0, east=24.0, north=6.0),
         settings=settings,
     )
@@ -378,6 +395,14 @@ class TestTheBoxWidth:
         page.wait_for_timeout(400)
         assert page.evaluate(WIDTHS) == pytest.approx([legend, legend], abs=1)
         assert not errors, errors
+
+
+def test_a_line_is_centred_halfway_along_it(opened) -> None:
+    _type(opened, "long river")
+    opened.locator(BOX).press("Enter")
+    camera = opened.evaluate(CAMERA)
+    assert camera["longitude"] == pytest.approx(RIVER_MIDDLE[0], abs=1e-3)
+    assert camera["latitude"] == pytest.approx(RIVER_MIDDLE[1], abs=1e-3)
 
 
 def test_switched_off_the_map_has_no_search(page, unsearchable_map) -> None:

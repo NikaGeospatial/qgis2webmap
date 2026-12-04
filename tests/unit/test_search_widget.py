@@ -31,6 +31,7 @@ from nika_onlymap_exporter.core.label_points import (
 )
 from nika_onlymap_exporter.core.manifest_builder import (
     MIN_ZOOM_PROPERTY,
+    SEARCH_CENTRE_PROPERTY,
     SEARCH_EXTENT_PROPERTY,
     SEARCH_WIDGET_PATH,
     build_label_element,
@@ -205,6 +206,25 @@ class TestWhichLabelsAreListed:
             if SEARCH_EXTENT_PROPERTY in row["properties"]
         ]
         assert listed == [middle]
+
+    def test_a_line_is_centred_halfway_along_it_not_on_a_label(self) -> None:
+        line = _feature(
+            {"type": "LineString", "coordinates": [[0.0, 0.0], [3.0, 0.0], [3.0, 1.0]]},
+            "Main St",
+        )
+        labeling = LabelingSpec(
+            enabled=True,
+            field_name="name",
+            measure_plane="degrees",
+            repeat=LineLabelRepeat(0.05, 1e-4),
+        )
+        layer = _layer([line], geometry_kind=GeometryKind.LINE, labeling=labeling)
+        (listed,) = _listed(build_label_element(layer, searchable=True))
+        assert listed[SEARCH_CENTRE_PROPERTY] == [2.0, 0.0]
+
+    def test_a_point_or_an_area_is_centred_on_its_label(self) -> None:
+        listed = _listed(build_label_element(_layer(POINTS), searchable=True))
+        assert all(SEARCH_CENTRE_PROPERTY not in row for row in listed)
 
     def test_a_label_left_out_for_want_of_room_is_not_listed(self) -> None:
         layer = _layer(POINTS, label_zooms=(3.0, None))

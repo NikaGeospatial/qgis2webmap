@@ -9,8 +9,9 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
 ### Added
 - **Label search.** A search box under the legend finds any label on the map:
   type part of it, pick it from the list, and the map flies to it, zoomed
-  to fit the feature it names. Accents and capitals do not matter, and a label
-  on two layers is listed with each layer's name. The box is as wide as the
+  to fit the feature it names; a line is found at its middle. Accents and
+  capitals do not matter, and a label on two layers is listed with each
+  layer's name. The box is as wide as the
   legend, widening while in use only beside a narrow one. It is on by default on maps with
   labels; untick **Label search** on the Appearance tab, or pass `SEARCH` `0`
   to the Processing algorithm, to leave it off. **Reduce motion** under

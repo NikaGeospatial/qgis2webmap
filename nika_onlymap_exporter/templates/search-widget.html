@@ -16,7 +16,9 @@
       search can find carries "extent" [west, south, east, north], the bounds
       of the feature it labels; repeats of a line's label and further parts of
       a multi-part feature carry none, so each feature is listed once
-      (manifest_builder.SEARCH_EXTENT_PROPERTY). A row's "minzoom" is the zoom
+      (manifest_builder.SEARCH_EXTENT_PROPERTY). A line's row also carries
+      "at", the point halfway along it, which the map centres on in place of
+      the label (manifest_builder.SEARCH_CENTRE_PROPERTY). A row's "minzoom" is the zoom
       its label appears from (manifest_builder.MIN_ZOOM_PROPERTY).
 
       The runtime scrolls a widget that outgrows its corner, which would clip
@@ -183,7 +185,10 @@
             for (const row of rows) {
               const properties = (row && row.properties) || {};
               const extent = properties.extent;
-              const point = row && row.geometry && row.geometry.coordinates;
+              // A line is centred halfway along it, not on one of its labels.
+              const point = Array.isArray(properties.at)
+                ? properties.at
+                : row && row.geometry && row.geometry.coordinates;
               if (!Array.isArray(extent) || !Array.isArray(point)) continue;
               const text = String(properties.label ?? "").replace(/\s+/g, " ").trim();
               if (!text) continue;
