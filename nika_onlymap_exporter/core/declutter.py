@@ -691,7 +691,8 @@ def stage_together(
         own = by_id.get(layer.layer_id)
         if own is not None:
             start = offsets[own.layer_id]
-            zooms = _staged_zooms(staged[start : start + len(own.points)], own.first)
+            end = start + len(own.points)
+            zooms = _staged_zooms(staged[start:end], own.first)
             if zooms is not None:
                 layer = dataclasses.replace(layer, label_zooms=zooms)
         result.append(layer)
