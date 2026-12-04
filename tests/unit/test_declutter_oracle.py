@@ -404,6 +404,67 @@ def _stepwise_staging(
     return zooms
 
 
+def _stepwise_staging_in_ranges(
+    points: Sequence[tuple[float, float]],
+    extents: Sequence[tuple[float, float, float, float]],
+    firsts: Sequence[float],
+    lasts: Sequence[float],
+    order: Sequence[int],
+) -> list[float | None]:
+    """As `_stepwise_staging`, each label with its own range: tried only from
+    its first step and before its last, and keeping others off only before
+    its own last."""
+    units = [_unit(lon, lat) for lon, lat in points]
+    begins = [math.ceil(zoom * 10 - 1e-9) for zoom in firsts]
+    ends = [math.ceil(zoom * 10 - 1e-9) for zoom in lasts]
+    zooms: list[float | None] = [None] * len(points)
+    kept: list[int] = []
+    for step in range(min(begins, default=0), max(ends, default=0)):
+        scale = 512.0 * 2 ** (step / 10)
+        for index in order:
+            if zooms[index] is not None or not begins[index] <= step < ends[index]:
+                continue
+            (ux, uy), (left, top, right, bottom) = units[index], extents[index]
+            if not any(
+                ends[other] > step
+                and left - extents[other][2]
+                < (units[other][0] - ux) * scale
+                < right - extents[other][0]
+                and top - extents[other][3]
+                < (units[other][1] - uy) * scale
+                < bottom - extents[other][1]
+                for other in kept
+            ):
+                zooms[index] = step / 10
+                kept.append(index)
+    return zooms
+
+
+@pytest.mark.parametrize(("name", "points"), POINT_SETS, ids=IDS)
+def test_staging_with_a_range_per_label_matches_the_step_by_step_placement(
+    name: str, points: list[tuple[float, float]]
+) -> None:
+    """Labels of several layers staged together, each layer over its own zooms:
+    some start late, some stop early, so a kept label stops keeping others off
+    part-way through."""
+    rng = random.Random(name + " ranges")
+    points = points[:120]  # the step-by-step oracle is quadratic
+    words = ["A", "934", "Long label text", "Two\nlines", "東京"]
+    order = list(range(len(points)))
+    rng.shuffle(order)
+    extents = [
+        label_extent(rng.choice(words), rng.choice((8.0, 12.0)), False, (3.0, 1.0))
+        for _ in points
+    ]
+    layers = [(0.0, 20.0), (2.5, 9.3), (0.0, 6.0), (7.1, 16.4)]
+    ranges = [rng.choice(layers) for _ in points]
+    firsts = [low for low, _ in ranges]
+    lasts = [high for _, high in ranges]
+    assert stage_labels(
+        points, extents, order=order, firsts=firsts, lasts=lasts
+    ) == _stepwise_staging_in_ranges(points, extents, firsts, lasts, order), name
+
+
 @pytest.mark.parametrize(("name", "points"), POINT_SETS, ids=IDS)
 def test_label_staging_matches_the_step_by_step_placement(
     name: str, points: list[tuple[float, float]]

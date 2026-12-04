@@ -348,8 +348,10 @@ layer's own setting is used, and the Fidelity tab says so.
 
 **Labels that would overlap are held back**, as QGIS hides them: each label
 shows from the zoom where it has room, so more appear as you zoom in, and a
-label once shown stays shown. Where two collide, the one that comes first in
-the layer wins; QGIS's label priorities and "always show" are not read yet. A
+label once shown stays shown. Labels on different layers are kept apart too.
+Where two collide, the label on the layer higher in the Layers panel wins, then
+the one that comes first in its layer, and a line's repeated labels give way to
+every other label; QGIS's label priorities and "always show" are not read yet. A
 label that never has room, such as one at exactly the same spot as another,
 is left out, and the Fidelity tab says how many. Callouts and curved placement
 are not exported.

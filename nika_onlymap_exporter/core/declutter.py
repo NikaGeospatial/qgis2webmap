@@ -260,6 +260,8 @@ def stage_labels(
     first: float = 0.0,
     last: float = LABEL_MAX_ZOOM,
     order: Sequence[int] | None = None,
+    firsts: Sequence[float] | None = None,
+    lasts: Sequence[float] | None = None,
 ) -> list[float | None]:
     """The zoom from which each label shows, or `None` for one never shown.
 
@@ -273,8 +275,14 @@ def stage_labels(
     Rather than every label at every step, a label that does not fit waits
     for the step its blockers part from: until then it cannot fit, as labels
     once kept stay kept. A grid of cells one box wide and one box tall,
-    rebuilt at each whole zoom, finds the labels near each one. The result
-    is exactly the step-by-step placement's
+    rebuilt at each whole zoom, finds the labels near each one.
+
+    `firsts` and `lasts`, when given, are each label's own range in place of
+    `first` and `last`: labels of several layers staged together, each
+    layer showing over its own zooms. A label is tried only within its range
+    and keeps others off only within it; when a kept one stops showing, every
+    label still waiting is tried again. The result is exactly the step-by-step
+    placement's
     (`tests/unit/test_declutter_oracle.py`).
     """
     count = len(points)
@@ -293,20 +301,53 @@ def stage_labels(
     rank_of = [0] * count
     for rank, index in enumerate(range(count) if order is None else order):
         rank_of[index] = rank
-    start = math.ceil(first * STEPS_PER_ZOOM - 1e-9)
-    stop = math.ceil(last * STEPS_PER_ZOOM - 1e-9)
+    # Each label's own first step and the step it stops showing at.
+    begins = [
+        math.ceil(zoom * STEPS_PER_ZOOM - 1e-9)
+        for zoom in (firsts if firsts is not None else [first] * count)
+    ]
+    ends = [
+        math.ceil(zoom * STEPS_PER_ZOOM - 1e-9)
+        for zoom in (lasts if lasts is not None else [last] * count)
+    ]
+    start = min(begins)
+    stop = max(ends)
     if stop <= start:
         return zooms
-    # The labels to try at each step, from `start`: everyone at the first.
+    # The labels to try at each step, each from its own first one.
     waiting: list[list[int]] = [[] for _ in range(stop - start)]
-    waiting[0] = sorted(range(count), key=rank_of.__getitem__)
-    # Each kept label as its position and box, filed by grid cell.
+    for index in sorted(range(count), key=rank_of.__getitem__):
+        if begins[index] < ends[index]:
+            waiting[begins[index] - start].append(index)
+    # The step each label is next tried at: an entry left in another step's
+    # list is stale.
+    next_try = list(begins)
+    # Each kept label as its position and box, filed by grid cell, with the
+    # step it stops showing at.
     placed: list[_Kept] = []
+    placed_ends: list[int] = []
     grid: dict[int, list[_Kept]] = {}
     filed = grid.get
     level = -1
     cell_x = cell_y = 0.0
+    # The steps at which a kept label stops showing, once a layer's zoom
+    # range ends: it stops blocking, so every label waiting is tried again.
+    expiring: set[int] = set()
     for step in range(start, stop):
+        if step in expiring:
+            kept = [i for i, end in enumerate(placed_ends) if end > step]
+            placed = [placed[i] for i in kept]
+            placed_ends = [placed_ends[i] for i in kept]
+            level = -1
+            again = waiting[step - start]
+            for index in range(count):
+                if (
+                    zooms[index] is None
+                    and begins[index] <= step < ends[index]
+                    and next_try[index] > step
+                ):
+                    next_try[index] = step
+                    again.append(index)
         trying = waiting[step - start]
         if not trying:
             continue
@@ -319,15 +360,18 @@ def stage_labels(
             cell_x = width / (WORLD_PIXELS_AT_ZOOM_0 * 2**level)
             cell_y = height / (WORLD_PIXELS_AT_ZOOM_0 * 2**level)
             grid.clear()
-            for kept in placed:
-                kept_key = int(kept[0] // cell_x) * _ROW + int(kept[1] // cell_y)
-                grid.setdefault(kept_key, []).append(kept)
-        if step > start:
-            trying.sort(key=rank_of.__getitem__)
+            for kept_entry in placed:
+                kept_key = int(kept_entry[0] // cell_x) * _ROW + int(
+                    kept_entry[1] // cell_y
+                )
+                grid.setdefault(kept_key, []).append(kept_entry)
+        trying.sort(key=rank_of.__getitem__)
         scale = WORLD_PIXELS_AT_ZOOM_0 * 2 ** (step / STEPS_PER_ZOOM)
         zoom = step / STEPS_PER_ZOOM
         log2 = math.log2
         for index in trying:
+            if next_try[index] != step or zooms[index] is not None:
+                continue
             ux, uy = xs[index], ys[index]
             left, top = lefts[index], tops[index]
             right, bottom = rights[index], bottoms[index]
@@ -368,15 +412,22 @@ def stage_labels(
                 zooms[index] = zoom
                 entry = (ux, uy, left, top, right, bottom)
                 placed.append(entry)
+                placed_ends.append(ends[index])
+                if ends[index] < stop:
+                    expiring.add(ends[index])
                 kept_list = filed(key)
                 if kept_list is None:
                     grid[key] = [entry]
                 else:
                     kept_list.append(entry)
-            elif wait < stop:
+            else:
                 # Never this step again: a float a hair short of parting would
-                # otherwise loop.
-                waiting[max(int(wait), step + 1) - start].append(index)
+                # otherwise loop. Past its own last step it waits only for a
+                # kept label to stop showing.
+                retry = max(wait, step + 1)
+                next_try[index] = int(retry) if retry < ends[index] else stop
+                if retry < ends[index]:
+                    waiting[int(retry) - start].append(index)
         waiting[step - start] = []
     return zooms
 
@@ -449,8 +500,26 @@ def declutter_layer(layer: ExportLayer, default_font_px: float) -> ExportLayer:
     return declutter_noting_stacks(layer, default_font_px)[0]
 
 
+@dataclasses.dataclass(frozen=True)
+class LabelStaging:
+    """One layer's labels, set aside to be staged with every other layer's
+    (`stage_together`): their positions and boxes, the zooms the layer's
+    labels show between, and the order they are placed in - each line's
+    middle label first, its repeats in `repeats`."""
+
+    layer_id: str
+    points: tuple[tuple[float, float], ...]
+    extents: tuple[tuple[float, float, float, float], ...]
+    first: float
+    last: float
+    order: tuple[int, ...]
+    repeats: tuple[int, ...]
+
+
 def declutter_noting_stacks(
-    layer: ExportLayer, default_font_px: float
+    layer: ExportLayer,
+    default_font_px: float,
+    together: list[LabelStaging] | None = None,
 ) -> tuple[ExportLayer, bool, RepeatedLabels]:
     """`layer` with its `cluster_max_zoom`, `label_min_zoom` and `label_zooms`
     filled in, whether it clusters points of which some share one spot, from the
@@ -465,6 +534,10 @@ def declutter_noting_stacks(
 
     A label limit at or below the layer's own minimum zoom changes nothing on
     the map, so it is left out rather than reported.
+
+    Given `together`, the labels are not staged here but added to it, to be
+    staged with the other layers' by `stage_together`: QGIS keeps labels
+    apart across layers, not only within one.
     """
     repeated = RepeatedLabels()
     if layer.raster is not None or layer.tiles is not None or not layer.geojson:
@@ -519,34 +592,49 @@ def declutter_noting_stacks(
             # Each line's middle label first, its repeats after every other
             # label: a repeat never keeps another feature's name off the map.
             order = [i for i in range(len(features)) if i not in repeated.extras]
-            order += sorted(repeated.extras)
-            staged = stage_labels(
-                [
-                    (
-                        float(f["geometry"]["coordinates"][0]),
-                        float(f["geometry"]["coordinates"][1]),
+            points = [
+                (
+                    float(f["geometry"]["coordinates"][0]),
+                    float(f["geometry"]["coordinates"][1]),
+                )
+                for f in features
+            ]
+            extents = [
+                label_extent(
+                    str(f["properties"][LABEL_PROPERTY]),
+                    font_px,
+                    labeling.bold,
+                    padding,
+                    labeling.anchor,
+                    labeling.baseline,
+                )
+                for f in features
+            ]
+            first = max(low, float(labels or 0))
+            last = min(high, LABEL_MAX_ZOOM)
+            if together is not None:
+                together.append(
+                    LabelStaging(
+                        layer.layer_id,
+                        tuple(points),
+                        tuple(extents),
+                        first,
+                        last,
+                        tuple(order),
+                        tuple(sorted(repeated.extras)),
                     )
-                    for f in features
-                ],
-                [
-                    label_extent(
-                        str(f["properties"][LABEL_PROPERTY]),
-                        font_px,
-                        labeling.bold,
-                        padding,
-                        labeling.anchor,
-                        labeling.baseline,
-                    )
-                    for f in features
-                ],
-                first=max(low, float(labels or 0)),
-                last=min(high, LABEL_MAX_ZOOM),
-                order=order,
-            )
-            # Every label shown wherever the layer's labels show: nothing to
-            # stage.
-            if any(zoom != staged[0] for zoom in staged) or staged[0] is None:
-                zooms = tuple(staged)
+                )
+            else:
+                zooms = _staged_zooms(
+                    stage_labels(
+                        points,
+                        extents,
+                        first=first,
+                        last=last,
+                        order=order + sorted(repeated.extras),
+                    ),
+                    first,
+                )
 
     if clusters is None and labels is None and zooms is None:
         return layer, stacked, repeated
@@ -557,3 +645,54 @@ def declutter_noting_stacks(
         stacked,
         repeated,
     )
+
+
+def _staged_zooms(
+    staged: list[float | None], first: float
+) -> tuple[float | None, ...] | None:
+    """`staged`, or `None` when every label shows from `first`, wherever the
+    layer's labels show: then there is nothing to stage."""
+    if all(zoom == first for zoom in staged):
+        return None
+    return tuple(staged)
+
+
+def stage_together(
+    layers: list[ExportLayer], stagings: Sequence[LabelStaging]
+) -> list[ExportLayer]:
+    """`layers` (bottom first, as drawn) with `label_zooms` staged across all
+    of them at once, so a label on one layer never sits on another layer's.
+
+    As QGIS places them: the top layer's labels first, and every line's
+    repeats after every other label on the map.
+    """
+    if not stagings:
+        return layers
+    by_id = {staging.layer_id: staging for staging in stagings}
+    top_first = [
+        by_id[layer.layer_id] for layer in reversed(layers) if layer.layer_id in by_id
+    ]
+    offsets: dict[str, int] = {}
+    points: list[tuple[float, float]] = []
+    extents: list[tuple[float, float, float, float]] = []
+    firsts: list[float] = []
+    lasts: list[float] = []
+    for staging in top_first:
+        offsets[staging.layer_id] = len(points)
+        points += staging.points
+        extents += staging.extents
+        firsts += [staging.first] * len(staging.points)
+        lasts += [staging.last] * len(staging.points)
+    order = [offsets[s.layer_id] + i for s in top_first for i in s.order]
+    order += [offsets[s.layer_id] + i for s in top_first for i in s.repeats]
+    staged = stage_labels(points, extents, order=order, firsts=firsts, lasts=lasts)
+    result = []
+    for layer in layers:
+        own = by_id.get(layer.layer_id)
+        if own is not None:
+            start = offsets[own.layer_id]
+            zooms = _staged_zooms(staged[start : start + len(own.points)], own.first)
+            if zooms is not None:
+                layer = dataclasses.replace(layer, label_zooms=zooms)
+        result.append(layer)
+    return result

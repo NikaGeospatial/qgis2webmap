@@ -9,11 +9,14 @@ from __future__ import annotations
 from nika_onlymap_exporter.core.declutter import (
     CLUSTER_MIN_POINTS,
     STEPS_PER_ZOOM,
+    LabelStaging,
     _unit,
     cluster_max_zoom,
     declutter_layer,
+    declutter_noting_stacks,
     label_extent,
     stage_labels,
+    stage_together,
 )
 from nika_onlymap_exporter.core.export_ir import (
     ExportLayer,
@@ -228,6 +231,56 @@ def _layer(
     )
     fields.update(overrides)
     return ExportLayer(**fields)  # type: ignore[arg-type]
+
+
+def _staged_together(*layers: ExportLayer) -> list[ExportLayer]:
+    """`layers`, bottom first, with their labels staged across all of them."""
+    stagings: list[LabelStaging] = []
+    read = [declutter_noting_stacks(layer, 12, stagings)[0] for layer in layers]
+    return stage_together(read, stagings)
+
+
+class TestLabelsAcrossLayers:
+    """QGIS keeps labels apart across layers, the top layer's placed first."""
+
+    def test_where_two_layers_label_one_spot_the_top_one_wins(self) -> None:
+        under = _layer(1, 1.0, layer_id="under", name="Under")
+        over = _layer(1, 1.0, layer_id="over", name="Over")
+        under, over = _staged_together(under, over)
+        assert over.label_zooms is None  # shown wherever its labels show
+        assert under.label_zooms == (None,)
+
+    def test_a_layer_that_stops_showing_stops_keeping_others_off(self) -> None:
+        under = _layer(1, 1.0, layer_id="under", name="Under")
+        over = _layer(
+            1, 1.0, layer_id="over", name="Over", visible_zoom_range=(0.0, 5.0)
+        )
+        under, over = _staged_together(under, over)
+        assert under.label_zooms == (5.0,)
+
+    def test_layers_apart_on_the_map_do_not_wait_for_each_other(self) -> None:
+        under = _layer(3, 1.0, layer_id="under", name="Under")
+        over = _layer(
+            3,
+            1.0,
+            layer_id="over",
+            name="Over",
+            geojson={
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": {"type": "Point", "coordinates": [100.0 + i, 40.0]},
+                        "properties": {"name": f"Place {i}"},
+                    }
+                    for i in range(3)
+                ],
+            },
+        )
+        alone = [declutter_layer(layer, 12) for layer in (under, over)]
+        assert [layer.label_zooms for layer in _staged_together(under, over)] == [
+            layer.label_zooms for layer in alone
+        ]
 
 
 class TestDeclutterLayer:

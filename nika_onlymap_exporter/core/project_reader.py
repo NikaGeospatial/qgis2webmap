@@ -38,7 +38,7 @@ from qgis.core import (
     QgsScaleCalculator,
 )
 
-from .declutter import declutter_noting_stacks
+from .declutter import LabelStaging, declutter_noting_stacks, stage_together
 from .export_ir import (
     Color,
     ExportLayer,
@@ -854,13 +854,18 @@ def _declutter(
     After the zoom ranges, because a label limit inside the layer's own range
     changes nothing and is dropped. The working-out is `core.declutter`.
     """
-    decluttered: list[ExportLayer] = []
+    clustered: list[ExportLayer] = []
+    # Every layer's labels, staged together once all are read: QGIS keeps
+    # labels apart across layers, not only within one.
+    stagings: list[LabelStaging] = []
     for layer in layers:
         if (layer.filter is not None or layer.time is not None) and (
             layer.cluster_allowed
         ):
             layer = _unclustered_for_its_filter(layer, report)
-        layer, stacked, repeated = declutter_noting_stacks(layer, DEFAULT_LABEL_SIZE)
+        layer, stacked, repeated = declutter_noting_stacks(
+            layer, DEFAULT_LABEL_SIZE, stagings
+        )
         _report_repeats(layer, repeated, report)
         if layer.cluster_max_zoom is not None:
             report.approximated(
@@ -878,6 +883,9 @@ def _declutter(
                 ),
                 layer.layer_id,
             )
+        clustered.append(layer)
+    decluttered: list[ExportLayer] = []
+    for layer in stage_together(clustered, stagings):
         if labels_never_fit(layer):
             # What the labelling translator said about them no longer holds.
             report.discard(f"Labels on '{layer.name}'", layer.layer_id)

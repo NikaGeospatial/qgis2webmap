@@ -46,6 +46,7 @@ changelog=0.3.4
     - The map runtime is OnlyMap 0.13.5
     Fixed
     - Labels show as soon as each one has room, instead of a whole layer waiting until you zoom in close
+    - Labels on different layers no longer overlap; the higher layer's label wins
     0.3.3
     New
     - WMS layers in any coordinate system, and WMTS layers on national tile grids (swisstopo, PDOK, MML, AdV)

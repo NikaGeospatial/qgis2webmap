@@ -23,7 +23,10 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   every label on the layer hidden until you zoomed far in, often to zoom 13
   or closer. Each label now shows from the zoom where it has room, so labels
   fill in as you zoom in, never overlap, and do not disappear once shown.
-  Where two collide, the one that comes first in the layer wins. A label
+  Labels on different layers are kept apart too. Where two collide, the
+  label on the layer higher in the Layers panel wins, then the one that comes
+  first in its layer, and a line's repeated labels give way to every other
+  label. A label
   that never has room, such as one at exactly the same spot as another, is
   left out, and the Fidelity tab says how many.
 
