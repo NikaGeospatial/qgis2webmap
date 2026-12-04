@@ -141,6 +141,13 @@ class TestTheWidget:
     def test_every_placeholder_is_filled(self) -> None:
         widgets = build_search_widget(_project(_layer(POINTS)))
         assert "@POSITION@" not in widgets and "@LAYERS@" not in widgets
+        assert "@MOTION@" not in widgets
+
+    def test_the_camera_flies_unless_motion_is_reduced(self) -> None:
+        flies = build_search_widget(_project(_layer(POINTS)))
+        jumps = build_search_widget(_project(_layer(POINTS), reduce_motion=True))
+        assert 'data-motion="full"' in flies
+        assert 'data-motion="reduce"' in jumps
 
     def test_the_widget_sits_inside_the_map(self) -> None:
         manifest = build_manifest(_project(_layer(POINTS)))

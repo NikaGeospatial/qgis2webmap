@@ -543,7 +543,11 @@ label with the same text the list says which layer each is on. The map then
 centres on that label, zoomed in or out to fit the feature it names, but
 never so far out that the label is hidden. It finds the labels the map shows,
 so a label left out because it never has room is not listed, and a line
-labelled along its length is listed once.
+labelled along its length is listed once. The map flies there, zooming out
+and back in on the way, unless the map was exported with **Reduce motion**
+ticked or the reader's computer is set to reduce motion: then it jumps
+straight there. At rest the box is as wide as the legend above it, and it
+widens while the reader types.
 
 A WMS or WMTS layer's legend entry carries the picture the service draws for
 its legend, under the layer's name, as in QGIS. The reader's browser loads it
@@ -571,6 +575,8 @@ On the **Appearance** tab you can also:
 - **Open popups on hover** instead of on click. Hover replaces click rather
   than adding to it: with both, clicking an already-open popup appears to do
   nothing.
+- **Reduce motion**: the label search jumps straight to a picked label instead
+  of flying there.
 - **Set the highlight colour** shown when the cursor is over a feature. Keep
   some transparency — a solid colour hides whatever the feature sits on top of.
   qgis2web has no control for this at all: it reuses the QGIS *editing

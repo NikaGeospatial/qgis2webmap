@@ -2951,7 +2951,8 @@ def build_search_widget(project: ExportProject, indent: str = "    ") -> str:
 
     Each label layer goes in `data-layers` with the name of the layer it
     labels and the zooms it shows between, which the widget frames a picked
-    label within.
+    label within. `data-motion` says whether the camera flies to a picked
+    label or, with Reduce motion ticked, jumps there.
     """
     layers = []
     for layer in searchable_label_layers(project):
@@ -2969,8 +2970,10 @@ def build_search_widget(project: ExportProject, indent: str = "    ") -> str:
     if not layers:
         return ""
     template = SEARCH_WIDGET_PATH.read_text(encoding="utf-8").rstrip()
-    markup = template.replace("@POSITION@", WIDGET_POSITIONS["search"]).replace(
-        "@LAYERS@", escape_attr(json.dumps(layers, separators=(",", ":")))
+    markup = (
+        template.replace("@POSITION@", WIDGET_POSITIONS["search"])
+        .replace("@LAYERS@", escape_attr(json.dumps(layers, separators=(",", ":"))))
+        .replace("@MOTION@", "reduce" if project.settings.reduce_motion else "full")
     )
     return "\n".join(
         indent + line.removeprefix("    ") if line else line

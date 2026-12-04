@@ -2825,6 +2825,20 @@ class MainDialog(QDialog):
         highlight_row.addWidget(self.highlight_button)
         highlight_row.addStretch(1)
         layout.addLayout(highlight_row)
+
+        self.reduce_motion_check = QCheckBox(tr("Reduce motion"), box)
+        self.reduce_motion_check.setChecked(self.state.reduce_motion)
+        self.reduce_motion_check.toggled.connect(self._on_reduce_motion_toggled)
+        layout.addWidget(self.reduce_motion_check)
+        layout.addWidget(
+            _help_label(
+                tr(
+                    "Picking a label in the label search jumps straight to it "
+                    "instead of flying there."
+                ),
+                box,
+            )
+        )
         return box
 
     def _add_panel_size_row(
@@ -2967,6 +2981,9 @@ class MainDialog(QDialog):
 
     def _on_hover_toggled(self, value: bool) -> None:
         self.state.popup_on_hover = value
+
+    def _on_reduce_motion_toggled(self, value: bool) -> None:
+        self.state.reduce_motion = value
 
     def _on_corner_changed(self) -> None:
         value = self.corner_combo.currentData()

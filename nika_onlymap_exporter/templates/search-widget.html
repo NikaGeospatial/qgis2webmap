@@ -6,6 +6,10 @@
       reads each label layer's rows through ctx.data and moves the camera with
       the fly-to action.
 
+      data-motion is "reduce" when the map's author ticked Reduce motion on
+      the Appearance tab: the camera then jumps to a picked label instead of
+      flying there, and the box does not ease between its widths.
+
       Each label layer is listed in data-layers as { id, name, min, max }: its
       own layer id, the name of the layer it labels, and the zooms the label
       layer shows between (max null when it has no upper bound). A row the
@@ -18,7 +22,9 @@
       The runtime scrolls a widget that outgrows its corner, which would clip
       the list of matches dropped below the box; the style attribute lets the
       list hang out over the map instead, and keeps the box its own height
-      however tall the legend above it is.
+      however tall the legend above it is. It also stretches the box to the
+      width of the corner, so at rest it is as wide as the legend above it;
+      while it is in use it widens to 240px, as Google Maps' box does.
 
       Matching ignores case and accents ("bajio" finds "Bajío"): a whole match
       first, then labels that start with the text, then a word in them that
@@ -28,7 +34,7 @@
       the feature it names, zooming in or out to fit it, but never further out
       than its label shows nor closer than street level (CLOSEST).
     -->
-    <om-widget position="@POSITION@" class="q2w-search" data-layers="@LAYERS@" style="overflow: visible; flex-shrink: 0">
+    <om-widget position="@POSITION@" class="q2w-search" data-layers="@LAYERS@" data-motion="@MOTION@" style="overflow: visible; flex-shrink: 0; align-self: stretch">
       <style>
         :host { font-family: system-ui, sans-serif; font-size: 12px; }
         .panel {
@@ -36,14 +42,25 @@
           color: var(--om-widget-fg, #1f2937);
           border-radius: 8px;
           box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-          width: 240px;
+          /* At rest the corner's width, which is the legend's; never so
+             narrow that the placeholder is cut. In use, 240px. */
+          min-width: 140px;
           max-width: 100%;
           position: relative;
+          transition: min-width 0.15s ease-out;
+        }
+        .panel:focus-within { min-width: 240px; }
+        :host([data-motion="reduce"]) .panel { transition: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .panel { transition: none; }
         }
         .bar { display: flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; }
         .icon { width: 16px; height: 16px; flex: none; fill: var(--om-widget-muted, #6b7280); }
         .query {
           flex: 1;
+          /* Asks for no width of its own, so the box at rest is as wide as
+             the legend rather than as wide as a text field likes to be. */
+          width: 0;
           min-width: 0;
           border: 0;
           outline: 0;
@@ -117,6 +134,11 @@
         // A label shows from its own zoom; this much past it, so rounding in
         // the camera's flight cannot land a hair short of it.
         const PAST_MINZOOM = 0.05;
+        // How long the camera takes to fly to a picked label, zooming out and
+        // back in on its way as Google Maps does; 0 when the author asked for
+        // less motion. A reader whose system asks for less motion gets the
+        // jump either way: the runtime checks prefers-reduced-motion itself.
+        const FLIGHT_MS = this.getAttribute("data-motion") === "reduce" ? 0 : 1500;
         this.watch = LAYERS.map((layer) => "data:" + layer.id);
 
         const widget = this;
@@ -300,7 +322,7 @@
           let zoom = Math.min(CLOSEST, fit(across, size.width), fit(up, size.height));
           zoom = Math.max(zoom, entry.minzoom + PAST_MINZOOM, 0);
           if (typeof entry.layer.max === "number") zoom = Math.min(zoom, entry.layer.max - PAST_MINZOOM);
-          context.emit("fly-to", { center: [lon, lat], zoom });
+          context.emit("fly-to", { center: [lon, lat], zoom, duration: FLIGHT_MS, curve: true });
         }
 
         input.addEventListener("input", update);

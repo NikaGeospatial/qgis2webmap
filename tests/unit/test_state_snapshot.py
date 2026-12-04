@@ -62,6 +62,7 @@ class TestSensitivity:
             ("show_scale_bar", False),
             ("show_measure", False),
             ("show_search", False),
+            ("reduce_motion", True),
             ("measure_units", "imperial"),
             ("popup_on_hover", True),
             ("show_title", False),

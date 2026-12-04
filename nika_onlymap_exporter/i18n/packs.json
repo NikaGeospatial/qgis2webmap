@@ -1,10 +1,10 @@
 {
   "packs": {
-    "ar": {"sha256": "3b63c1080c888f7c0d71460135d711f2175a24c69ed69d8ac1753a793e33165c", "_": "checksum of a released pack # pragma: allowlist secret"},
-    "es": {"sha256": "a580ef91d1a8bff9c60d29db8a4acf0cf541ca22d1ca4aed00458601638787ca", "_": "checksum of a released pack # pragma: allowlist secret"},
-    "fr": {"sha256": "5ea441baa353ddc9e689c0acf56499fd913f49751450e7fc6aa3ba2cc5020443", "_": "checksum of a released pack # pragma: allowlist secret"},
-    "hi": {"sha256": "ff5ccef8348a847aec9fea44de1afa23683ee1ccf8ed0bd807ac8272fa93639d", "_": "checksum of a released pack # pragma: allowlist secret"},
-    "pt_BR": {"sha256": "26dd3394fea63c98d99bb63d04e1093ee75afea0a9d5a138ea7ba6ce8e74cb46", "_": "checksum of a released pack # pragma: allowlist secret"},
-    "zh_CN": {"sha256": "e8472d7ce0748d43475d3741e0f636d563a9388a438b093cb3594da3785e4dca", "_": "checksum of a released pack # pragma: allowlist secret"}
+    "ar": {"sha256": "8facd12e4b8a20f79891fd32a808960c7f1e7889fd4ebdfbdf15c7932b8aeb01", "_": "checksum of a released pack # pragma: allowlist secret"},
+    "es": {"sha256": "54cf58e6d45a1f2566fab2f40afc712254c1cdcb69a43264137766202fa5b8ac", "_": "checksum of a released pack # pragma: allowlist secret"},
+    "fr": {"sha256": "eb6c5937bd31ba94265e90f0cbe943b139fb961c5f8956b5f58123511e5a4f83", "_": "checksum of a released pack # pragma: allowlist secret"},
+    "hi": {"sha256": "19d61eebef4d3e54f3e7b949de0386a3ddb0d3acf19a967872f28fdc4933ce5f", "_": "checksum of a released pack # pragma: allowlist secret"},
+    "pt_BR": {"sha256": "5224d4f17a29f98195b1aa99186835b266a88ab2e5f7792be3f8a39183751735", "_": "checksum of a released pack # pragma: allowlist secret"},
+    "zh_CN": {"sha256": "a4e187e973eb12b109d41186785495899025efc9136061fb7d928cc23cba2a32", "_": "checksum of a released pack # pragma: allowlist secret"}
   }
 }

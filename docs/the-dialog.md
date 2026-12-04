@@ -333,9 +333,11 @@ The **label search** is a search box under the legend. Whoever opens the map
 types part of a label, such as a place name or a parcel number, and picks it
 from the list of matching labels; accents and capitals do not matter. The map
 centres on that label and zooms to fit the feature it names, never so far
-out that the label itself is hidden. When labels on two layers share a text,
-the list shows the layer of each. A map with no labels has no search box,
-whatever this switch says.
+out that the label itself is hidden; it flies there, unless **Reduce motion**
+under [Behaviour](#behaviour) is ticked. When labels on two layers share a
+text, the list shows the layer of each. At rest the box is as wide as the
+legend, and it widens while someone types in it. A map with no labels has no
+search box, whatever this switch says.
 
 Beside **Legend** and **Layer switcher**, while each is ticked, two boxes set
 that panel's width and height in pixels — width 105 to 600, height 50 to 1000;
@@ -397,6 +399,11 @@ it. Bound together, a click on an already-open popup appears to do nothing.
 **Highlight under the cursor** is the colour shown when the reader's pointer is
 over a feature. Keep some transparency — a solid colour hides whatever the
 feature is drawn on top of. Leave it unset for the default, a see-through white.
+
+**Reduce motion** makes the [label search](#map-controls) jump straight to a
+picked label instead of flying there, zooming out and back in on the way. Off
+by default. A reader whose computer is set to reduce motion gets the jump
+whatever this says.
 
 ---
 

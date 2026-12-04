@@ -87,6 +87,12 @@ class TestSettingsPersistence:
         save_state(project, DialogState(show_search=True))
         assert load_state(project).show_search is True
 
+    def test_the_reduce_motion_choice_round_trips(self, project) -> None:
+        save_state(project, DialogState(reduce_motion=True))
+        assert load_state(project).reduce_motion is True
+        save_state(project, DialogState(reduce_motion=False))
+        assert load_state(project).reduce_motion is False
+
     def test_a_project_saved_before_the_search_gets_it_on(self, project) -> None:
         import json
 
@@ -465,6 +471,24 @@ class TestLabelSearchSwitch:
             check.setChecked(False)
             assert dialog.state.show_search is False
             assert dialog.state.to_export_settings().show_search is False
+        finally:
+            dialog.close()
+
+
+class TestReduceMotionSwitch:
+    """The Appearance tab's Reduce motion switch, under Behaviour."""
+
+    def test_it_is_off_and_ticking_it_makes_the_search_jump(
+        self, qgis_app, project, make_memory_layer
+    ) -> None:
+        dialog = TestTabCorner()._dialog(project, make_memory_layer)
+        try:
+            check = dialog.reduce_motion_check
+            assert check.text() == "Reduce motion"
+            assert not check.isChecked()
+            check.setChecked(True)
+            assert dialog.state.reduce_motion is True
+            assert dialog.state.to_export_settings().reduce_motion is True
         finally:
             dialog.close()
 

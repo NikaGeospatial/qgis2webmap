@@ -327,6 +327,7 @@ MAP_FLAGS = (
     "scaleBar",
     "measure",
     "search",
+    "reduceMotion",
     "popupOnHover",
     "showTitle",
     "showAbstract",
@@ -339,6 +340,7 @@ MAP_FLAG_FIELDS = (
     "show_scale_bar",
     "show_measure",
     "show_search",
+    "reduce_motion",
     "popup_on_hover",
     "show_title",
     "show_abstract",
@@ -421,7 +423,7 @@ class TestEveryValueAsIn030:
         _write(project, "cartographFrames", {"L": {"i": {}}})
         state = load_state(project)
         got = [getattr(state, name) for name in MAP_FLAG_FIELDS]
-        assert got == [True, True, True, True, True, True, False, True, False, False]
+        assert got == [True] * 6 + [False, False, True, False, False]
         assert (state.chrome_scale, state.quantize_precision) == (1.0, None)
         layer = state.layers["a"]
         assert (layer.include, layer.popup, layer.label, layer.cluster) == (

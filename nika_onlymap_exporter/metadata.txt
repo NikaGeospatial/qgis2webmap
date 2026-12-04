@@ -40,7 +40,8 @@ hasProcessingProvider=yes
 
 changelog=0.3.4
     New
-    - Label search: a search box under the legend finds a label and centres the map on it
+    - Label search: a search box under the legend finds a label and flies the map to it
+    - Reduce motion (Appearance > Behaviour): the label search jumps instead of flying
     Changed
     - The map runtime is OnlyMap 0.13.5
     Fixed

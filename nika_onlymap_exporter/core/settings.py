@@ -503,6 +503,7 @@ CHROME_FIELDS = (
     "show_scale_bar",
     "show_measure",
     "show_search",
+    "reduce_motion",
     "measure_units",
     "show_title",
     "show_abstract",
@@ -549,6 +550,7 @@ class DialogState:
     show_scale_bar: bool = True
     show_measure: bool = True
     show_search: bool = True
+    reduce_motion: bool = False
     # One of `MEASURE_UNITS`, chosen beside the Measure tool switch; the
     # scale bar reads in it too.
     measure_units: str = "metric"
@@ -705,6 +707,7 @@ class DialogState:
             show_scale_bar=self.show_scale_bar,
             show_measure=self.show_measure,
             show_search=self.show_search,
+            reduce_motion=self.reduce_motion,
             measure_units=self.measure_units,
             popup_on_hover=self.popup_on_hover,
             show_title=self.show_title,
@@ -770,6 +773,7 @@ def load_state(project: QgsProject) -> DialogState:
             state.show_measure = bool(widgets.get("measure", True))
             # Absent from a project saved before the search existed: on.
             state.show_search = bool(widgets.get("search", True))
+            state.reduce_motion = bool(widgets.get("reduceMotion", False))
             # Absent from a project saved before the units could be chosen:
             # metric, which is what its maps measured in.
             state.measure_units = _read_measure_units(widgets.get("measureUnits"))
@@ -920,6 +924,7 @@ def save_state(project: QgsProject, state: DialogState) -> None:
                 "scaleBar": state.show_scale_bar,
                 "measure": state.show_measure,
                 "search": state.show_search,
+                "reduceMotion": state.reduce_motion,
                 "measureUnits": state.measure_units,
                 "popupOnHover": state.popup_on_hover,
                 "showTitle": state.show_title,

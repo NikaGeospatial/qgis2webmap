@@ -1536,6 +1536,8 @@ class ExportSettings:
     # The label search, under the legend (`manifest_builder.build_search_widget`);
     # on a map with no labels there is nothing to search and it is left out.
     show_search: bool = True
+    # Off by default: a picked label is flown to. On, the camera jumps there.
+    reduce_motion: bool = False
     # One of `MEASURE_UNITS`: what the measure tool reads distances and areas
     # in, and the scale bar its length. The reader no longer picks it on the
     # map.
@@ -1614,6 +1616,7 @@ class ExportSettings:
             "showScaleBar": self.show_scale_bar,
             "showMeasure": self.show_measure,
             "showSearch": self.show_search,
+            "reduceMotion": self.reduce_motion,
             "measureUnits": self.measure_units,
             "quantizePrecision": self.quantize_precision,
             "simplifyTolerance": self.simplify_tolerance,

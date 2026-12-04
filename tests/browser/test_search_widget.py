@@ -3,8 +3,10 @@
 The widget is ours (`templates/search-widget.html`): typing lists the labels
 that match, accents and case aside, with the layer each is on when there is
 more than one; Enter or a press picks one and the map flies to it, framing the
-feature it names but never so far out that its label is hidden. These tests
-type into the box and read the camera the map lands on.
+feature it names but never so far out that its label is hidden, or jumps there
+when the map was exported with Reduce motion. At rest the box is as wide as
+the legend above it and widens while it is in use. These tests type into the
+box and read the camera the map lands on.
 
 Copyright (C) 2026 NIKA
 SPDX-License-Identifier: GPL-2.0-or-later
@@ -44,11 +46,50 @@ FIELD = ((0.0, 0.0), (2.0, 1.0))
 FIELD_LABEL_ZOOM = 9.0
 # A wide plain whose label shows at any zoom: the map frames all of it.
 PLAIN = ((20.0, 0.0), (24.0, 2.0))
-CAMERA = """async () => {
-  const el = document.querySelector('om-map');
+# Waits until the camera stops: whenSettled alone resolves while a flight on a
+# map with no basemap is still under way, so the camera is read until four
+# readings 100 ms apart agree (a slow frame can repeat one reading mid-flight).
+STILL = """async function still(el) {
   await el.whenSettled({timeout: 20000});
+  let last = JSON.stringify(el.getCamera());
+  let same = 0;
+  for (let i = 0; i < 300 && same < 3; i += 1) {
+    await new Promise((done) => setTimeout(done, 100));
+    const now = JSON.stringify(el.getCamera());
+    same = now === last ? same + 1 : 0;
+    last = now;
+  }
+}"""
+# How long the camera moves for after a pick: the flight takes 1.5 s, a jump
+# none (the reading ends three waits past the last move).
+SETTLING = (
+    """async (box) => {
+  const el = document.querySelector('om-map');
+  const still = """
+    + STILL
+    + """;
+  await still(el);
+  const start = performance.now();
+  box.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+  await still(el);
+  return performance.now() - start;
+}"""
+)
+# The widths of the legend and of the search box under it.
+WIDTHS = """() => ['om-widget[type=legend]', 'om-widget.q2w-search'].map(
+  (selector) => document.querySelector(selector).getBoundingClientRect().width
+)"""
+# The width the box widens to while in use.
+IN_USE_WIDTH = 240
+CAMERA = (
+    """async () => {
+  const el = document.querySelector('om-map');
+  await ("""
+    + STILL
+    + """)(el);
   return el.getCamera();
 }"""
+)
 # deck.gl's world is 512 pixels wide at zoom 0, as the widget reckons it.
 WORLD_PX = 512
 
@@ -128,15 +169,38 @@ def unsearchable_map(runtime, tmp_path_factory):
     )
 
 
-@pytest.fixture
-def opened(page, search_map):
+@pytest.fixture(scope="module")
+def still_map(runtime, tmp_path_factory):
+    destination = tmp_path_factory.mktemp("reduced-motion")
+    settings = ExportSettings(show_title=False, reduce_motion=True)
+    return (
+        OnlyMapWriter(runtime_provider=runtime)
+        .write(_project(settings), destination)
+        .entry_path
+    )
+
+
+def _open(page, path):
     errors: list[str] = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_viewport_size({"width": 900, "height": 650})
-    open_map(page, search_map)
+    open_map(page, path)
     require_webgl(page)
     page.wait_for_selector("om-map canvas", timeout=30_000)
     wait_until_drawn(page)
+    return errors
+
+
+@pytest.fixture
+def opened(page, search_map):
+    errors = _open(page, search_map)
+    yield page
+    assert not errors, errors
+
+
+@pytest.fixture
+def opened_still(page, still_map):
+    errors = _open(page, still_map)
     yield page
     assert not errors, errors
 
@@ -243,6 +307,47 @@ class TestPickingALabel:
             [list(PLAIN[0]), list(PLAIN[1])],
         )
         assert corners == [True, True]
+
+
+def _settling_time(page, label: str) -> float:
+    _type(page, label)
+    return page.locator(BOX).evaluate(SETTLING)
+
+
+class TestTheFlight:
+    def test_the_camera_flies_to_a_picked_label(self, opened) -> None:
+        assert _settling_time(opened, "bajio") > 1000
+        camera = opened.evaluate(CAMERA)
+        assert camera["longitude"] == pytest.approx(BAJIO[0], abs=1e-4)
+        assert camera["zoom"] == pytest.approx(16.0, abs=0.01)
+
+    def test_with_reduce_motion_it_jumps_there(self, opened_still) -> None:
+        assert _settling_time(opened_still, "bajio") < 500
+        camera = opened_still.evaluate(CAMERA)
+        assert camera["longitude"] == pytest.approx(BAJIO[0], abs=1e-4)
+        assert camera["zoom"] == pytest.approx(16.0, abs=0.01)
+
+    def test_a_reader_who_asks_for_less_motion_gets_the_jump(self, opened) -> None:
+        opened.emulate_media(reduced_motion="reduce")
+        assert _settling_time(opened, "bajio") < 500
+
+
+class TestTheBoxWidth:
+    def test_at_rest_it_is_as_wide_as_the_legend(self, opened) -> None:
+        legend, search = opened.evaluate(WIDTHS)
+        assert legend < IN_USE_WIDTH - 20
+        assert search == pytest.approx(legend, abs=1)
+
+    def test_in_use_it_widens_and_narrows_back(self, opened) -> None:
+        legend, _ = opened.evaluate(WIDTHS)
+        opened.locator(BOX).click()
+        opened.wait_for_function(
+            f"() => ({WIDTHS})()[1] >= {IN_USE_WIDTH - 0.5}", timeout=5_000
+        )
+        opened.locator(BOX).evaluate("(box) => box.blur()")
+        opened.wait_for_function(
+            f"() => Math.abs(({WIDTHS})()[1] - {legend}) < 1", timeout=5_000
+        )
 
 
 def test_switched_off_the_map_has_no_search(page, unsearchable_map) -> None:
