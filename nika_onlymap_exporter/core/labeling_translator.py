@@ -429,9 +429,8 @@ def translate_labeling(
         "placement quadrant are translated. A halo becomes a soft box in its "
         "colour behind the text, because the web map's outlined text is hard "
         "to read at label sizes; on a point layer, a boxed label centred on its "
-        "point sits just above the marker so the box does not hide it. QGIS "
-        "collision handling, callouts and curved placement are not; where "
-        "labels would crowd, the layer's labels wait for a closer zoom instead.",
+        "point sits just above the marker so the box does not hide it. Callouts "
+        "and curved placement are not.",
         layer_id,
     )
 
