@@ -98,8 +98,9 @@ notes below are the things that are commonly assumed wrong.
   become links; a field with QGIS's Attachment widget set to Image shows its
   pictures, carried with the map when they are in the project's folder (or
   under the widget's default path), loaded live when they are web addresses.
-- **Map controls readers get:** legend, layer switcher, zoom, scale bar and a
-  **measure tool** (distance and area) by default; optionally a basemap
+- **Map controls readers get:** legend, layer switcher, zoom, scale bar, a
+  **measure tool** (distance and area) and a **label search** (type a label,
+  the map flies to it) by default; optionally a basemap
   switcher, and a per-layer **filter panel** (a slider for a number or date
   field, tick boxes for a text field of up to 50 values) set with *Filter by*
   on the Layers tab.

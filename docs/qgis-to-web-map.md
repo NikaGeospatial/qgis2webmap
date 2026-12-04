@@ -65,6 +65,7 @@ An exported map is not a picture of your project. The recipient can:
 - click a feature and read its attributes in a popup, with the fields you chose,
   their links and pictures included
 - measure a distance or an area, unless you turned the measure tool off
+- search for a label and jump to it, unless you turned the label search off
 - filter a layer by one of its fields, if you gave it a *Filter by*
 - tilt into 3D, if you enabled extrusion or the global relief ground surface
 

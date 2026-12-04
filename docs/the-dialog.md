@@ -301,8 +301,9 @@ exported map should be useful without configuring anything.
 
 ### Map controls
 
-Five switches — **Legend**, **Layer switcher**, **Zoom controls**, **Scale bar**,
-**Measure tool**. Untick one to leave that control off the exported map.
+Six switches — **Legend**, **Layer switcher**, **Zoom controls**, **Scale bar**,
+**Measure tool**, **Label search**. Untick one to leave that control off the
+exported map.
 
 The **measure tool** lets whoever opens the map measure on it. They pick
 **Distance** or **Area**, click points on the map, and read the
@@ -327,6 +328,14 @@ Beside **Measure tool**, while it or **Scale bar** is ticked, **Metric**,
 measured areas stay metric). Metric is the default. The choice is saved with
 the project, and the exported map has no units control of its own: it
 measures, and its scale bar reads, in what you chose.
+
+The **label search** is a search box under the legend. Whoever opens the map
+types part of a label, such as a place name or a parcel number, and picks it
+from the list of matching labels; accents and capitals do not matter. The map
+centres on that label and zooms to fit the feature it names, never so far
+out that the label itself is hidden. When labels on two layers share a text,
+the list shows the layer of each. A map with no labels has no search box,
+whatever this switch says.
 
 Beside **Legend** and **Layer switcher**, while each is ticked, two boxes set
 that panel's width and height in pixels — width 105 to 600, height 50 to 1000;
@@ -363,7 +372,7 @@ worse than a missing one.
   **Project Properties → Metadata**. Nothing appears if the project has none.
 - **Position** places the caption. All four corners already hold controls —
   switcher (and any filter panels and time sliders) top left, legend
-  top right, zoom, scale, measure tool and basemap
+  and label search top right, zoom, scale, measure tool and basemap
   panel bottom left, credit bottom right — so the two centre positions are the only
   genuinely clear space, and they are listed first.
 

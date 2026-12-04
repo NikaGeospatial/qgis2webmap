@@ -519,8 +519,8 @@ one, so if your source requires attribution, set it in QGIS before exporting.
 
 ## The map itself
 
-Legend, layer switcher, zoom controls, a scale bar and a measure tool are **on
-by default**. The layer switcher is left out of maps that have only one layer
+Legend, layer switcher, zoom controls, a scale bar, a measure tool and a
+label search are **on by default**. The layer switcher is left out of maps that have only one layer
 to switch, since it would hold a single ticked box; labels count as an entry of
 their own, so a labelled layer is enough to bring it back. The legend lists the
 top layer first, as QGIS does; the layer switcher lists them in the order the
@@ -535,6 +535,15 @@ double-click, a double-tap or Enter, with a hint above the tool while it is
 being drawn. It works in a map opened from a file, served from a website and
 in the Preview. It is not drawn in a cartograph's interactive frames, which
 are maps on a printed page.
+
+The label search sits under the legend on any map with labels. The reader
+types part of a label and picks it from the list that drops down; accents and
+capitals do not matter, so "bajio" finds "Bajío", and when two layers have a
+label with the same text the list says which layer each is on. The map then
+centres on that label, zoomed in or out to fit the feature it names, but
+never so far out that the label is hidden. It finds the labels the map shows,
+so a label left out because it never has room is not listed, and a line
+labelled along its length is listed once.
 
 A WMS or WMTS layer's legend entry carries the picture the service draws for
 its legend, under the layer's name, as in QGIS. The reader's browser loads it
@@ -551,7 +560,7 @@ On the **Appearance** tab you can also:
   of your choosing. The description is the abstract from
   *Project Properties → Metadata*; nothing appears if the project has none.
   Corners are shared with the map controls — the layer switcher, filter
-  panels and time sliders are top left, the legend top right, the zoom, scale, measure tool and basemap panel bottom
+  panels and time sliders are top left, the legend and label search top right, the zoom, scale, measure tool and basemap panel bottom
   left, and the OnlyMap credit bottom right.
 - **Set the size of the legend and the layer switcher**, a width and a height
   in pixels for each. Left on Auto, a panel is as wide as its contents and at

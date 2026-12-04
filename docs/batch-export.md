@@ -48,7 +48,7 @@ saved on this computer is used. See
 | `MODE` | `0` Standalone HTML (the default), `1` Share ZIP, `2` Folder |
 | `TITLE` | The map title; blank uses the map name saved in the dialog, then the project title |
 | `LICENSE_KEY` | Optional; see above |
-| `LEGEND`, `LAYER_SWITCHER`, `ZOOM_CONTROLS`, `SCALE_BAR`, `MEASURE` | The map controls: `1` shows one and `0` leaves it off; left out, the dialog's saved choice stands (all on in a project never opened in the dialog) |
+| `LEGEND`, `LAYER_SWITCHER`, `ZOOM_CONTROLS`, `SCALE_BAR`, `MEASURE`, `SEARCH` | The map controls: `1` shows one and `0` leaves it off; left out, the dialog's saved choice stands (all on in a project never opened in the dialog) |
 | `EXPORT_BLOCKED` | Off by default, so a **Blocked** item stops the run and names it; on, the map is written without it and each one is a warning in the log |
 | `OUTPUT` | Where to write the map: an `.html` file, a `.zip` file, or a folder |
 
@@ -67,9 +67,9 @@ closes. `qgis_process` and the folder loop below read the project file, so save
 the project after that.
 
 A parameter you pass replaces the saved choice: `TITLE` the map name, and
-`LEGEND`, `LAYER_SWITCHER`, `ZOOM_CONTROLS`, `SCALE_BAR` and `MEASURE` each its
-control. Leave one out, as the commands below do, and the saved choice stands.
-The toolbox's own window always sends all five, as its tick boxes show. `MODE`
+`LEGEND`, `LAYER_SWITCHER`, `ZOOM_CONTROLS`, `SCALE_BAR`, `MEASURE` and `SEARCH`
+each its control. Leave one out, as the commands below do, and the saved choice
+stands. The toolbox's own window always sends all six, as its tick boxes show. `MODE`
 and `OUTPUT` are always the run's own: the dialog's **Export as** and map file
 are not used.
 
