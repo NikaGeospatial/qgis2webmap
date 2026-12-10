@@ -82,9 +82,7 @@ It is a separate NIKA product with its own licence, so the plugin shows you that
 licence and asks before it fetches anything, rather than downloading quietly.
 
 After that one download, **exporting works fully offline**, on every project,
-for good. Exporting itself never touches the network. Hosting a map on NIKA is
-the one feature that has to talk to NIKA's servers — see
-[privacy](privacy.md#if-you-publish-or-host-a-map) for what it sends. The one
+for good. Exporting itself never touches the network. The one
 optional exception is research sharing, which is off unless you choose **Share**
 — see [privacy](privacy.md#research-sharing-off-unless-you-choose-share).
 

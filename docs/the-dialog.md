@@ -236,7 +236,7 @@ not get?* — **before** you export, not after.
 
 The report builds when you open the tab, reading every feature of every layer, so
 it takes a moment on a large project and shows a progress bar while it does.
-Preview, Export and Host read the project too, and refresh the report as they go.
+Preview and Export read the project too, and refresh the report as they go.
 
 One line at the top sums it up — `5 layers · 1 needs attention · 10 things
 change`. A layer *needs attention* when something about it is Blocked or Not
@@ -358,8 +358,7 @@ the reason beside it rather than a silent refusal:
 
 **A Blocked item does not grey it out.** Pressing Export with one names each
 Blocked item and asks: **Export anyway**, **Review on the Fidelity tab**, or
-Cancel. Host asks the same before anything is uploaded. A layer QGIS could not
-load should not stop you sharing the nine that loaded — but it should never go
+Cancel. A layer QGIS could not load should not stop you sharing the nine that loaded — but it should never go
 missing without you being told which one.
 
 ### Open exported map

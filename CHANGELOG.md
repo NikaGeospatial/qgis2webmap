@@ -39,9 +39,7 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   closes when you click away instead of staying until you click another
   feature, and a legend entry shows its layer's own flat colour where it used
   to show a grey square. Everything else renders pixel-identical to 0.8.4
-  across the nine comparison scenes. NIKA hosting must list 0.10.10 before a
-  map from this build can be published.
-- **The Fidelity tab is grouped by layer, problems first.** One line sums it
+  across the nine comparison scenes.- **The Fidelity tab is grouped by layer, problems first.** One line sums it
   up - `5 layers · 1 needs attention · 10 things change` - then a "Whole map"
   group and one group per layer, the layers that lose something first. A layer
   that comes through exactly is one `✓ exact` line, rows repeating the same
@@ -49,56 +47,25 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   **Show what is kept**. Selecting a row shows the whole of it in a pane beside
   the list - the old table cut details off at 110 characters - with a button to
   where the fix is: **Show in Layers**, or **Go to Map tab**.
-- **A Blocked item no longer stops the export.** Export and Host name each
-  Blocked item and ask: go on without it, review it on the Fidelity tab, or
+- **A Blocked item no longer stops the export.** Export names each
+  Blocked item and asks: go on without it, review it on the Fidelity tab, or
   cancel. One layer QGIS could not load used to stop the other nine being
   shared. A map with no layer at all is still refused, and the Processing
   algorithm still refuses a Blocked item by default, because a batch run has
   nobody to ask. Its new **Export even if some items are blocked** parameter
   (off by default) is the batch run answering in advance: the map is written
   without them, and each missing item is logged as a warning.
-- **The hosting guide states the size limits.** 25 MB per map on the free
-  plan; no per-map limit on enterprise, where maps can be any size up to your
-  storage; and no single file above 5 GB on any plan, which NIKA now refuses
-  before anything is uploaded, naming the file (shown as a publishing refusal).
-  It also says plainly that vector layers of hundreds of MB load slowly in a
-  browser, and that one above roughly 500 MB will not open.
 - **Markers QGIS draws into the map, and raster colours baked into the
   pixels, are reported as Rasterised** rather than Kept. They look as they do in
   QGIS, but they arrive as pictures. The verdict was documented and never used.
 
 ### Fixed
 - **Restyling a layer in QGIS went unnoticed while the dialog was open.** The
-  Fidelity report kept describing the old symbology as current, and Export and
-  Host could reuse the project read taken before the restyle - shipping the old
+  Fidelity report kept describing the old symbology as current, and Export could
+  reuse the project read taken before the restyle - shipping the old
   style. Applying a style change in Layer Properties or the Styling panel, or
   saving edits to a layer, now marks the report **Out of date** and discards the
   earlier read, and a running preview rebuilds.
-- **A project could not be published again once its map was taken down.** The
-  Host button read only the map id stored in the project, so a map taken down
-  in the dashboard, deleted, or owned by another organisation still said
-  Republish, and every press was refused. The dialog now checks the map's real
-  state in the background while it is open and offers **Host as new map**,
-  which detaches the stale id and publishes fresh; a refused republish offers
-  the same. A map id from another organisation was also reported as an expired
-  sign-in.
-- **A free map whose 7 days are over is refused, and says so.** Republishing
-  an expired or stopped free map past its expiry now shows NIKA's own message
-  (only enterprise hosting can bring it back) as a publishing refusal, never as
-  a sign-in problem, and the Host button's tooltip and the hosting guide no
-  longer promise that a republish always brings such a map back. The guide
-  also now says only live maps count toward storage, as the server counts it.
-- **One dropped request while "Verifying..." desynced the release number.** The
-  map went live but the project kept the old release, and the next Host showed a
-  false "published by you... your copy is older" conflict. The status poll now
-  retries transient failures with backoff, and the next publish adopts the
-  project's own upload by its release id; a first publish interrupted the same
-  way no longer creates a second map.
-- **Wording that was not true.** The success message said anyone with the link
-  could open a password-protected map; Cancel said "Nothing was written" after
-  the upload had finished; a lost release race read as a stale-copy conflict at
-  "release 0"; and an unreachable server showed `[Errno 111]` instead of a
-  sentence.
 - **The fidelity report went on looking current after the settings changed.**
   Ticking Include, Popup or Label, or renaming the map, never marked it stale.
   The report and the strip under every tab now say **Out of date** the moment it
@@ -170,14 +137,6 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   credit it. Relief maps now carry NASA's acknowledgement in the credit chip,
   including maps whose layers carry no metadata of their own, which previously
   skipped the element entirely.
-- **Hosted rasters rendered as empty legend entries.** The runtime resolves a
-  COG's CRS by fetching `https://epsg.io/{code}.json` — for any code, including
-  EPSG:3857, which it already has hardcoded — and the page's own CSP blocked it,
-  so every COG layer threw and drew nothing while the file sat valid and
-  byte-range-served in storage. That origin is now declared for pages that
-  actually carry a raster. It is a workaround for an upstream bug, not a fix:
-  when OnlyMap stops looking up a CRS it knows, `COG_CRS_LOOKUP_ORIGINS` and its
-  branch should be deleted.
 - **A raster's styling was dropped on publish.** The exporter emitted `src`,
   `min`/`max`, `nodata` and `opacity` and nothing else, so a project showing a
   ramped DEM published as the runtime's default grey. A single-band raster's
@@ -198,42 +157,6 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   the map's colours rather than its measured values, so it cannot be
   restretched or read for measurements afterwards. Size usually falls — a
   2905×1420 Int16 DEM went from a 6.6 MB single-band COG to 3.2 MB.
-- **A taken-down map was reported as someone else's publish.** `409` is a
-  status, not a meaning: the server answers it both for a stale release and for
-  a republish of a map that has been taken down, and the plugin read the status
-  alone. So republishing a taken-down map raised the stale-release dialog -
-  "this map is at release 0, published by someone else. Publishing will replace
-  release 0 with your version" - over a **Publish anyway** button, for a map
-  nobody had touched and a release that does not exist. The zero was an absent
-  `currentRelease` and the colleague an absent `publishedBy`, both read as data.
-  The refusal is now routed by `error.code`, so a taken-down map gets the
-  server's own sentence and the way out it names. A 409 with no code at all is
-  still read as the conflict, which is what an older server sends.
-- **The listing thumbnail showed the QGIS window, not the map.** It was a grab
-  of the canvas, while the published map opens on the `extent_source` extent -
-  the data extent by default - so the two agreed only by luck. An author zoomed
-  out one step published a card that was mostly empty canvas, letterboxed in
-  white, advertising a view their map never opens at. The picture is now
-  rendered off-screen at the extent the map opens on, at that extent's own
-  aspect ratio so there is no blank margin for the listing to crop around. The
-  canvas is never touched: nothing moves under the author mid-publish, and a
-  render that fails falls back to the old grab rather than to no picture.
-
-  The thumbnail is also a JPEG now rather than a PNG. The content is
-  continuous-tone - relief, colour ramps, imagery - which is what PNG is worst
-  at: the same pixels went from 1,571 KB to 190 KB. The artifact kind already
-  accepted `image/jpeg` for this role.
-- **The publish confirmation now warns about the OpenStreetMap basemap.** A
-  hosted map cannot identify itself to OpenStreetMap the way their tile policy
-  asks: a browser will not let a page set its User-Agent, and hosted maps are
-  served `Referrer-Policy: no-referrer` deliberately, because a map's id is its
-  subdomain and any referrer would hand an unlisted map's address to the tile
-  provider. Their policy allows blocking without notice, so the backdrop can go
-  blank on a published map with nothing said. The confirmation names that and
-  points at Positron, Liberty or Bright; it does not refuse the publish, because
-  the tiles were verified serving normally on 2026-09-18 and the failure is
-  intermittent rather than certain. Exporting to a file is unaffected and says
-  nothing - that use works and the policy is written to allow it.
 - **The OnlyMap credit appeared twice, in opposite corners.** An unlicensed map
   gets the runtime's own badge bottom-left ("Built with OnlyMap by NIKA. Free
   for non-commercial use.") while the exporter's own chip said the same thing
@@ -246,14 +169,8 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   tier gzips its layer data but writes the runtime as a sibling file, and the
   branch that handles a sibling runtime emitted no inflater — so the page
   carried base64 nothing could read. Rasters, legend and layer switcher all
-  drew; not one feature did, and nothing reported it. Hosted and single-file
-  exports were never affected.
-- **An expired session no longer strands a publish.** The two places a rejected
-  token surfaced showed "Sign in again" and stopped, leaving the user to notice
-  they had to press **Host** a second time. Both now open the browser straight
-  away and resume the publish once approval comes back. Bounded to one round per
-  attempt, so a token rejected immediately after a fresh sign-in is reported
-  rather than looping.
+  drew; not one feature did, and nothing reported it. Single-file exports were
+  never affected.
 
 ### Changed
 - **Pinned OnlyMap runtime moved to 0.8.1** (from 0.7.6, via 0.8.0). Verified
@@ -264,25 +181,9 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   `onlymapjs.html-data.json` rather than a development mirror.
 
   0.8.1 is a patch release: two cartograph fixes and a new `max-pitch`
-  attribute, none of which this exporter emits. The platform's
-  `SUPPORTED_RUNTIMES` gained the matching entry; 0.8.0 stays listed, because
-  removing a version does not upgrade the maps pinned to it.
+  attribute, none of which this exporter emits.
 
 ### Added
-- **Deployment-stamped builds.** `scripts/package_plugin.py --api-base
-  https://api-dev.nika.eco --label dev` writes a zip that publishes to the dev
-  deployment without anyone setting `NIKA_API_BASE` first. The repository copy
-  of `hosting/_build_target.py` is empty, so an unflagged build is a production
-  build. `NIKA_API_BASE` still outranks the stamp. The label is appended to the
-  zip filename and to the plugin name QGIS displays, because both zips install
-  into the same directory and one silently replaces the other.
-- **One-click hosting.** The **Host** button was a demand probe pointing at a
-  feature-request form; it now signs in to NIKA through a browser device flow,
-  builds the unbundled folder artifact, captures a thumbnail from the canvas
-  and publishes the map to a public URL. Republishing keeps the same address:
-  the map's id is remembered with the project, which is what stops a corrected
-  map scattering a new link with every edit.
-
 - **The pinned OnlyMap runtime moved from 0.6.20 to 0.6.26**, which fixes two
   defects every map exported since 0.6.19 has carried.
 
@@ -303,43 +204,6 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
   rather than only tile layers (`visible-zoom-range`), a pointer cursor over
   interactive features, and a refreshed free-plan attribution badge that now
   reads "Built with OnlyMap by NIKA. Free for non-commercial use."
-
-  **The sign-in token is scoped to what this plugin does.** It may read your
-  identity and publish maps, and nothing else — it cannot reach billing, cannot
-  create API keys and cannot spend a NIKA AI allowance. The browser names those
-  permissions before you approve the connection. This matters because a QGIS
-  plugin has no keychain, so the token is stored in a `QSettings` file in the
-  clear; scoping it means someone who reads that file can publish maps to your
-  account rather than spend your money.
-
-  The unbundled artifact is deliberate, and the runtime is never uploaded.
-  `onlymap.js` is ~8.3 MB and byte-identical for every map built against the
-  same OnlyMap release, so the publish sends only the version string and NIKA
-  points the map at the single copy it already stores for that version. One
-  cached copy serves every map on the platform, and the per-map size cap is
-  spent entirely on the map.
-
-  Publishing is a separate, explicit step and never a side effect of
-  exporting, which is what `docs/hosting.md` has promised publicly since
-  before hosting existed. Two screens stand in front of it: a confirmation
-  naming the files, their size, that anyone with the link can open the map,
-  that the attribute data goes public, and that republication rights on source
-  data are the author's to confirm; and — only when the account is on the free
-  tier *and* the project is past OnlyMap's caps — a warning that the hosted map
-  will be truncated. The reservation call that reveals the tier sends a title,
-  filenames and sizes and no map data, so that warning arrives while nothing
-  has left the machine.
-
-### Security
-- The sign-in token is stored per machine in `QSettings` and **never** written
-  into the `.qgz`, by the argument `core/settings.py` already makes for the
-  licence key and harder: a project file gets emailed, committed and handed to
-  a contractor, and this is a bearer credential rather than a signed,
-  domain-locked, publishable one. HTTPS is enforced on the API base and on
-  every presigned upload URL, including the ones the server produced — "the
-  server said so" is not a property the client can verify. A 401 clears the
-  stored token so the next press of Host offers a sign-in rather than the same
-  failure again.
 
 ## [0.1.4] - 2026-08-26
 

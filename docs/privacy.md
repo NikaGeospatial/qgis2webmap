@@ -132,8 +132,7 @@ If you choose Share, the plugin sends, to NIKA's API:
   code made for that map** (`map_id`), so NIKA can tell that two reports are
   two versions of the same map. It is made from random numbers alone, is kept
   only in the file described below, and is never linked to you, your computer
-  or your NIKA account — it is not the hosted map's ID, and choosing Don't
-  share deletes it.
+  or your NIKA account, and choosing Don't share deletes it.
 - **Once a week**: counts of exports, previews, publishes and failures, how
   many different maps you exported, how many of them you also exported in
   an earlier week, and the week's exports counted by the local time of day
@@ -174,31 +173,8 @@ How it works:
 
 ## If you publish or host a map
 
-Hosting is the exception, and necessarily so: putting a map on NIKA only works
-by talking to NIKA's servers. Publishing to NIKA hosting, and asking an AI
-assistant to modify a map, are separate actions that you start yourself. Nothing
-is uploaded automatically, and a project you never press **Host** on never
-causes a request to NIKA — apart from the research reports above, and only if
-you chose **Share**.
-
-What the hosting features send, all of it to NIKA's API:
-
-- **Signing in.** Your browser opens NIKA's sign-in page; the plugin receives a
-  sign-in token, which is stored on this computer and never in the project.
-  That token is for publishing: besides reading your account details, it can
-  only publish maps and check a published map's state. NIKA refuses it the
-  rest — it cannot list, take down, delete, rename or password-protect a map,
-  and cannot reach billing — so a copy of it is not a way to manage your maps.
-- **Publishing.** First a description of the map — its title, file names, sizes
-  and checksums, and the runtime version — and then, once you have confirmed,
-  the map's files and a thumbnail.
-- **Checking the published map.** While the dialog is open on a project that
-  has been published, the plugin asks NIKA about that one map — when the dialog
-  opens, when you come back to it, after a publish, and about once a minute — so
-  the Host button can say whether the map can still be updated, or has been
-  taken down. Each check sends the map's id and your sign-in token, and nothing
-  about the project's contents. It is skipped when you are not signed in, and
-  fails silently when you are offline.
+Publishing to NIKA hosting, and asking an AI assistant to modify a map, are
+separate actions that you start yourself. Nothing is uploaded automatically.
 
 ## This website
 
