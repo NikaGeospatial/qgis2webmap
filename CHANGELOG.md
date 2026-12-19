@@ -4,6 +4,17 @@ All notable changes to QGIS2WebMap by NIKA. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- Maps you export now tell NIKA's anonymous usage report that they were made
+  by this plugin, and which version. It is a label in the file; it says nothing
+  about the map or who opens it. The Privacy page lists it.
+- The "OnlyMap" and "NIKA" credit links at the bottom of an exported map, and
+  the hosting link in a Share ZIP's README, now carry a small tag naming this
+  plugin and its version, so NIKA can see where a visit came from. Nothing is
+  sent until someone clicks one.
+
 ## [0.3.4] - 2026-12-07
 
 ### Added

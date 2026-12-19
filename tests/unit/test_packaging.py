@@ -550,6 +550,19 @@ class TestExporters:
             readme = build_readme(make_project(layers), result, "Open index.html.")
             assert said in readme
 
+    def test_the_hosting_link_says_it_came_from_the_readme(self, tmp_path) -> None:
+        from nika_onlymap_exporter.writers.onlymap_writer import PLUGIN_VERSION
+
+        result = ArtifactResult(
+            entry_path=tmp_path / "index.html", mode=OutputMode.FOLDER
+        )
+        readme = build_readme(make_project(), result, "Open index.html.")
+        assert (
+            "https://www.nikaplanet.com/onlymap?utm_source=qgis2webmap"
+            f"&utm_medium=readme&utm_content={PLUGIN_VERSION}"
+        ) in readme
+        assert "@PLUGIN_VERSION@" not in readme
+
     def test_an_offline_map_says_it_needs_no_internet(self, tmp_path) -> None:
         result = ArtifactResult(
             entry_path=tmp_path / "index.html", mode=OutputMode.FOLDER

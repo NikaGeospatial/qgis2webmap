@@ -47,6 +47,8 @@ from nika_onlymap_exporter.packaging.runtime_manager import (
 )
 from nika_onlymap_exporter.packaging.vector_tile_worker import NOTICE_PATH
 from nika_onlymap_exporter.writers.onlymap_writer import (
+    GENERATOR_ID,
+    PLUGIN_VERSION,
     OnlyMapWriter,
     generator_line,
 )
@@ -101,6 +103,52 @@ class FakeRuntime:
             sha256=sha256_of(js),
             mvt_worker=self.mvt_worker,
         )
+
+
+class TestAttribution:
+    """The page names this plugin to the runtime's usage report, and its own
+    outward links say where a click came from.
+
+    A visitor who reached NIKA from an exported map arrived as an anonymous
+    "direct" visit - the credit links open with `noreferrer`, so nothing else
+    says where they came from. That is why the links carry their own tags.
+    """
+
+    def page(self) -> str:
+        return OnlyMapWriter(runtime_provider=FakeRuntime()).render_html(
+            make_project(), FakeRuntime().load(), verdict=CapVerdict(allowed=True)
+        )
+
+    def test_the_page_declares_its_generator_in_a_shape_the_runtime_accepts(
+        self,
+    ) -> None:
+        match = re.search(
+            r'<meta name="onlymap-generator" content="([^"]*)"', self.page()
+        )
+        assert match is not None
+        declared = match.group(1)
+        assert declared == GENERATOR_ID
+        # The runtime's own shape check (GENERATOR_PATTERN in onlymap-js): a
+        # version it cannot carry would cost the label, so catch it here.
+        assert re.fullmatch(
+            r"[a-z0-9][a-z0-9._+-]{0,24}(/[a-z0-9][a-z0-9._+-]{0,13})?", declared
+        )
+        assert declared.startswith("qgis2webmap/")
+
+    def test_the_credit_links_say_they_came_from_an_exported_map(self) -> None:
+        page = self.page()
+        for host in ("https://onlymap.nikaplanet.com/", "https://www.nikaplanet.com/"):
+            link = re.search(rf'href="({re.escape(host)}\?[^"]*)"', page)
+            assert link is not None, host
+            # `&amp;`, not a bare `&`: it is an HTML attribute.
+            assert (
+                f"utm_source=qgis2webmap&amp;utm_medium=exported-map"
+                f"&amp;utm_content={PLUGIN_VERSION}"
+            ) in link.group(1)
+
+    def test_no_token_is_left_unsubstituted(self) -> None:
+        assert "@GENERATOR_ID@" not in self.page()
+        assert "@PLUGIN_VERSION@" not in self.page()
 
 
 class TestGeneratorLine:
