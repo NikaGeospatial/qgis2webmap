@@ -22,7 +22,7 @@ from ..exporters.base import Exporter, ExportOutcome
 from ..exporters.folder import FolderExporter
 from ..exporters.share_zip import ShareZipExporter
 from ..exporters.standalone_html import StandaloneHtmlExporter
-from ..writers.onlymap_writer import ArtifactResult, OnlyMapWriter
+from ..writers.onlymap_writer import PLUGIN_VERSION, ArtifactResult, OnlyMapWriter
 from .raster_cog import CancelCheck, ProgressCallback
 
 README_TEMPLATE = (
@@ -83,6 +83,7 @@ def build_readme(
         "@CONTENTS@": contents,
         "@OTHER_REQUESTS@": others,
         "@GENERATOR@": "-- " + generator_line_first_line(result),
+        "@PLUGIN_VERSION@": PLUGIN_VERSION,
     }
     # One regex pass, for the same reason `OnlyMapWriter.render_html` uses one:
     # a sequential loop rescans content it has already inserted, so a project

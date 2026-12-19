@@ -49,6 +49,6 @@ controls are all attributes you can change. An AI assistant such as Claude or
 Codex can edit it for you: ask it to read the file and change what you want.
 
   Guides:   https://docs.nikaplanet.com
-  Hosting:  https://www.nikaplanet.com/onlymap
+  Hosting:  https://www.nikaplanet.com/onlymap?utm_source=qgis2webmap&utm_medium=readme&utm_content=@PLUGIN_VERSION@
 
 @GENERATOR@

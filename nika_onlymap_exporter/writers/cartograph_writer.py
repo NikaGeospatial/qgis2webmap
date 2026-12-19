@@ -83,6 +83,7 @@ from ..packaging.asset_embedder import GZIP_SCRIPT_TYPE, PICTURE_RESOLVER, gzip_
 from ..packaging.popup_pictures import build_picture_embed
 from ..packaging.raster_embed import build_raster_embed, has_cog_layer
 from ..packaging.vector_tile_worker import build_worker_embed
+from .onlymap_writer import GENERATOR_ID
 
 #: Shown instead of a live cartograph when the browser runs no JavaScript:
 #: its live maps and the inlined runtime need it. (A static-only cartograph
@@ -217,6 +218,7 @@ def write_cartograph_html(
         "<html>\n"
         "<head>\n"
         '<meta charset="utf-8">\n'
+        f'<meta name="onlymap-generator" content="{html.escape(GENERATOR_ID)}">\n'
         f"<title>{title}</title>\n"
         f"<style>{css}\n{FIT_PAGE_CSS}{LOADING_CSS}</style>\n"
         "</head>\n"

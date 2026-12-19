@@ -109,6 +109,12 @@ def _plugin_version() -> str:
 
 PLUGIN_VERSION = _plugin_version()
 
+# How this plugin names itself to the runtime's anonymous usage report (a
+# `<meta name="onlymap-generator">` in every page it writes): lowercase
+# `name/version`. The runtime drops anything not shaped like that, so a version
+# string it cannot carry costs the label, never the map.
+GENERATOR_ID = f"qgis2webmap/{PLUGIN_VERSION.lower()}"
+
 # The unbundled runtime's file name. Stable on purpose: a server can cache it,
 # and re-exporting a map does not invalidate every other map on the site.
 RUNTIME_FILE_NAME = "onlymap.js"
@@ -279,6 +285,8 @@ class OnlyMapWriter:
         # str.format would choke on every one of them.
         replacements = {
             "@GENERATOR@": generator_line(runtime, when),
+            "@GENERATOR_ID@": GENERATOR_ID,
+            "@PLUGIN_VERSION@": PLUGIN_VERSION,
             "@TITLE@": _escape_text(project.title),
             "@MANIFEST@": manifest,
             "@ATTRIBUTION@": _attribution_block(project),

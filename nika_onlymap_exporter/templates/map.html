@@ -19,6 +19,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Names this plugin to the runtime's one anonymous usage report, so NIKA can
+      tell a map made here from a hand-written page. A label only - the plugin
+      and its version - never anything about the map or its reader.
+    -->
+    <meta name="onlymap-generator" content="@GENERATOR_ID@" />
     <title>@TITLE@</title>
 
     <!--
@@ -582,12 +588,12 @@
       -->
       <span class="om-credit-row">Built with
         <a
-          href="https://onlymap.nikaplanet.com/"
+          href="https://onlymap.nikaplanet.com/?utm_source=qgis2webmap&amp;utm_medium=exported-map&amp;utm_content=@PLUGIN_VERSION@"
           target="_blank"
           rel="noopener noreferrer"
         >OnlyMap</a>
         by <a
-          href="https://nikaplanet.com"
+          href="https://www.nikaplanet.com/?utm_source=qgis2webmap&amp;utm_medium=exported-map&amp;utm_content=@PLUGIN_VERSION@"
           target="_blank"
           rel="noopener noreferrer"
         >NIKA</a></span>

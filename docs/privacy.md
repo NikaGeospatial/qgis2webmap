@@ -43,6 +43,9 @@ The report can include:
 - counts of which features and layers the map uses
 - which widgets are on the map, such as the legend or scale bar
 - the hostname of the page the map is running from
+- that the map was made by this plugin, and which version (a label in the
+  file, `<meta name="onlymap-generator">`; it is what lets NIKA tell plugin
+  maps from hand-written ones)
 - a map identifier, only if you set one
 - a sanitised description of an error, if the map hit one
 
@@ -55,6 +58,12 @@ the map.
 The report never includes who opened the map, what page or URL they were on,
 cookies, the map's data, or anything else about its contents. IP addresses
 are not stored.
+
+Two links in an exported map - the "OnlyMap" and "NIKA" credit at the bottom -
+and the hosting link in a Share ZIP's README carry a small tag naming this
+plugin and its version, so NIKA can see where a visit came from if someone
+clicks them. Nothing is sent until they do, and the tag says nothing about the
+map.
 
 There is no setting in the plugin to turn this off today. It can be turned
 off by hand, by editing `telemetry="off"` into the exported HTML file's
